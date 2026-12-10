@@ -22,7 +22,7 @@ SOURCE = (
 )
 STATIC_SUFFIXES = {
     ".bcmap", ".css", ".docx", ".html", ".js", ".json", ".mjs", ".pdf",
-    ".svg", ".txt", ".woff2", ".xlsx", ".zip",
+    ".png", ".svg", ".txt", ".woff2", ".xlsx", ".zip",
 }
 STATIC_EXTENSIONLESS = {"LICENSE", "LICENSE-Geist"}
 PRIVATE_NAME = re.compile(r"(^[.]env(?:[.]|$)|[.](?:pem|key|pfx|p12|map)$)", re.I)
