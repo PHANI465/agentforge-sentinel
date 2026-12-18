@@ -34,7 +34,7 @@ Both are unedited captures of the app running locally on synthetic data.
 
 ## Hard problems solved
 
-- **Cleaning up without losing a live process.** A process could fork after the process list was read, so cleanup forgot a running child. Review rejected three versions before [the fix](docs/reviews/DOC01-8f7bd87.md) held.
+- **Cleaning up without losing a live process.** A process could fork after the process list was read, so cleanup forgot a running child. Review rejected three versions before the fix held. [Case study](docs/case-studies/recovery-race.md)
 - **Actions that run once, even when retried.** The server checks the approval and returns the first result on a retry. [Test](tests/test_thin_path.py) · [Design](docs/decisions/0002-thin-path-storage-and-api.md)
 - **No peeking at the future in ML evaluation.** Splits follow time, and validation uses only fraud labels that would have been known by then. [Protocol](docs/ml/experiment-protocol.md)
 - **Limits shared by every server instance.** PostgreSQL counts requests, and the app's own database role cannot read or edit the counters. [SQL](hosting/vercel/request-limits.sql) · [Tests](tests/test_hosted_request_limits.py)

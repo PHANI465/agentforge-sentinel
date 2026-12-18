@@ -16,6 +16,7 @@ releases. You don't need them to understand Sentinel. Start with the short list.
 | How are approvals and simulated actions kept safe? | [Domain contracts](decisions/0001-domain-contracts.md) and [storage and API](decisions/0002-thin-path-storage-and-api.md) |
 | What can the browser document reviewer read? | [Layouts and limits](ui/PUBLIC-DOCUMENT-INSIGHTS.md) |
 | What are the security risks and limits? | [Security review](security/PROJECT-REVIEW-2026-11-15.md) and [pilot readiness](security/SENTINEL-PILOT-READINESS.md) |
+| What was a hard bug, and how was it solved? | [Recovery race case study](case-studies/recovery-race.md) |
 | How much load was measured? | [Local capacity test](benchmarks/PERF01-local-capacity.md) |
 | How do I run or deploy it? | [Setup](../SETUP.md), [Docker](runbooks/docker.md), [local operations](runbooks/local-operations.md), [Vercel release](../hosting/vercel/README.md) |
 | Why was it built this way? | [Numbered decisions](decisions/) |
