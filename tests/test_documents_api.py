@@ -5,6 +5,7 @@ scripts/doc01_api_e2e.py."""
 import json
 import logging
 import os
+import subprocess
 import sys
 import threading
 import time
@@ -315,7 +316,28 @@ def _pid_alive(pid: int) -> bool:
         os.kill(pid, 0)
     except ProcessLookupError:
         return False
-    return True
+    # Signal 0 also succeeds for a zombie: a process that has exited but whose parent, here
+    # pytest, has not collected it yet. It is no longer running, so it is not alive.
+    try:
+        stat = Path(f"/proc/{pid}/stat").read_text(encoding="ascii", errors="replace")
+    except FileNotFoundError:
+        return not Path("/proc/self/stat").exists()  # gone since the signal, or no /proc
+    return stat.rpartition(")")[2].split()[0] != "Z"
+
+
+def test_pid_alive_is_false_once_a_process_exits_even_if_uncollected():
+    child = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(120)"])
+    try:
+        assert _pid_alive(child.pid)
+        child.kill()
+        deadline = time.monotonic() + 10
+        while _pid_alive(child.pid) and time.monotonic() < deadline:
+            time.sleep(0.02)
+        assert not _pid_alive(child.pid)
+        assert child.returncode is None  # this test has not collected it yet
+    finally:
+        child.kill()
+        child.wait(timeout=10)
 
 
 def test_timeout_stops_the_bridge_and_blocks_until_recovery_keeps_nothing(database_url, clock,
