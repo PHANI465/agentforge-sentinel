@@ -66,6 +66,12 @@ stores a keyed address digest for the active window. Every permitted guest or
 IAF request still faces its pre-existing global quota. Limits use fixed windows
 and apply across instances. Shared network addresses share allowances.
 
+`GET /healthz` only shows that the process answers. `GET /readyz` also checks that the
+database is reachable and that the runtime role can execute the request limiter. It
+returns 200 `ready` or 503 `unavailable`, uses no guest allowance and reports no reason.
+Each instance reuses a result for 15 seconds. After a release, check `/readyz` first. If it
+returns 503, check that Neon is running and that `request-limits.sql` was applied.
+
 Rate-limit refusals use HTTP 429 with Retry-After. Admission failures return a
 generic 503. The application request log does not capture guard refusals outside
 the wrapped API, so track rates using hosted response status by route. Before

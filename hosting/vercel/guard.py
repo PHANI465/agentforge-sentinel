@@ -1,10 +1,12 @@
 """Request admission for the hosted synthetic demo."""
 
+import asyncio
 import hashlib
 import hmac
 import ipaddress
 import os
 import re
+import time
 
 import psycopg
 from starlette.datastructures import Headers, MutableHeaders
@@ -15,6 +17,7 @@ from sentinel.service import token_digest
 
 TOKEN = re.compile(r"[A-Za-z0-9_-]{43}")
 SAME_ORIGIN_ROUTES = {"/demo/session": "guest", "/iaf/ask": "iaf"}
+READINESS_SECONDS = 15
 SECURITY_HEADERS = {
     "Content-Security-Policy": "frame-ancestors 'none'; object-src 'none'; base-uri 'none'",
     "X-Frame-Options": "DENY",
@@ -51,6 +54,39 @@ def reserve(database_url: str, group: str, visitor: str, digest: str | None) -> 
         )
         result = cursor.fetchone()
         return bool(result and result[0])
+
+
+def admission_ready(database_url: str) -> bool:
+    """Read-only: can this role reach the database and call the request limiter?"""
+    try:
+        with psycopg.connect(database_url, connect_timeout=3) as conn:
+            conn.execute("SET LOCAL statement_timeout = '1800ms'")
+            row = conn.execute(
+                "SELECT has_function_privilege(to_regprocedure("
+                "'sentinel_demo.reserve_request(text,text,text)'), 'EXECUTE')"
+            ).fetchone()
+            # A missing function is NULL. A missing schema grant raises and is handled below.
+            return row[0] is True
+    except (OSError, psycopg.Error):
+        return False
+
+
+class Readiness:
+    """One check at a time per instance, reused briefly, because the route is public."""
+
+    def __init__(self, database_url: str):
+        self.database_url = database_url
+        self.lock = asyncio.Lock()
+        self.ready = False
+        self.checked_at: float | None = None
+
+    async def __call__(self) -> bool:
+        async with self.lock:
+            now = time.monotonic()
+            if self.checked_at is None or now - self.checked_at >= READINESS_SECONDS:
+                self.ready = await run_in_threadpool(admission_ready, self.database_url)
+                self.checked_at = time.monotonic()
+            return self.ready
 
 
 class HostedGuard:

@@ -1,8 +1,10 @@
 """Hosted guards against a disposable PostgreSQL database and the restricted role."""
 
+import asyncio
 from concurrent.futures import ThreadPoolExecutor
 from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
+import sys
 from uuid import uuid4
 
 from fastapi import FastAPI
@@ -104,3 +106,68 @@ def test_http_headers_trusted_address_and_fail_closed(monkeypatch):
         assert calls[0][1] == calls[1][1]
         failure = client.post("/iaf/ask", headers={**base, "sec-fetch-site": "same-origin"})
         assert failure.status_code == 503 and failure.json() == {"kind": "bad_request"}
+
+
+@pytest.fixture
+def hosted_api(monkeypatch):
+    """Build the real Vercel app. Its sibling modules are only importable from that folder."""
+    monkeypatch.syspath_prepend(str(HOSTING))
+    for name in ("guard", "iaf"):
+        monkeypatch.delitem(sys.modules, name, raising=False)
+    monkeypatch.setenv("SENTINEL_HOSTED_DATABASE_URL", "postgresql://unused.invalid/unused")
+    app_spec = spec_from_file_location("hosted_app_under_test", HOSTING / "app.py")
+    module = module_from_spec(app_spec)
+    app_spec.loader.exec_module(module)
+    yield module
+    for name in ("guard", "iaf"):
+        sys.modules.pop(name, None)
+
+
+def test_readyz_passes_without_using_quota(hosted, hosted_api):
+    url, owner = hosted
+    with TestClient(hosted_api.hosted_app(url)) as client:
+        response = client.get("/readyz")
+    assert (response.status_code, response.json()) == (200, {"status": "ready"})
+    assert response.headers["cache-control"] == "no-store"
+    assert owner.execute("SELECT count(*) FROM sentinel_demo.request_limits").fetchone()[0] == 0
+
+
+@pytest.mark.parametrize("breakage", [
+    "DROP FUNCTION sentinel_demo.reserve_request(text, text, text)",
+    "REVOKE EXECUTE ON FUNCTION sentinel_demo.reserve_request(text, text, text) FROM {role}",
+    "REVOKE USAGE ON SCHEMA sentinel_demo FROM {role}",
+])
+def test_readyz_fails_when_the_limiter_cannot_be_called(hosted, hosted_api, breakage):
+    url, owner = hosted
+    role = psycopg.conninfo.conninfo_to_dict(url)["user"]
+    owner.execute(breakage.format(role=role))
+    with TestClient(hosted_api.hosted_app(url)) as client:
+        response = client.get("/readyz")
+        # The process check stays green in the same state, which is why /readyz exists.
+        assert client.get("/healthz").status_code == 200
+    assert (response.status_code, response.json()) == (503, {"status": "unavailable"})
+
+
+def test_readyz_hides_connection_details_when_the_database_is_unreachable(hosted_api):
+    url = "postgresql://secret_user:secret_word@127.0.0.1:1/secret_db"
+    with TestClient(hosted_api.hosted_app(url)) as client:
+        response = client.get("/readyz")
+    assert (response.status_code, response.json()) == (503, {"status": "unavailable"})
+    assert "secret" not in response.text + str(response.headers)
+
+
+def test_readyz_reuses_a_recent_result_then_checks_again(hosted_api, monkeypatch):
+    shared = sys.modules["guard"]
+    calls, now = [], [1000.0]
+    monkeypatch.setattr(shared, "admission_ready", lambda _url: calls.append(1) or len(calls) > 1)
+    monkeypatch.setattr(shared.time, "monotonic", lambda: now[0])
+
+    async def scenario():
+        check = shared.Readiness("unused")
+        first = await asyncio.gather(*(check() for _ in range(20)))
+        now[0] += shared.READINESS_SECONDS
+        return first, await check()
+
+    first, later = asyncio.run(scenario())
+    assert first == [False] * 20
+    assert later is True and len(calls) == 2

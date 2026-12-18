@@ -10,6 +10,7 @@ try {
   const unrelated = await browser.newContext();
   const sameOrigin = {'sec-fetch-site': 'same-origin'};
   const entry = '/demo/session';
+  assert.equal((await context.request.get(origin + '/readyz')).status(), 200);
   assert.equal((await context.request.post(origin + entry)).status(), 403);
   const page = await context.newPage();
   page.setDefaultTimeout(45_000);

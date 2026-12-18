@@ -10,7 +10,7 @@ from starlette.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse, RedirectResponse
 
 from iaf import MAX_QUESTION, answer as answer_iaf
-from guard import HostedGuard
+from guard import HostedGuard, Readiness
 
 from sentinel import db
 from sentinel.agents.coordinator import deterministic_workflow
@@ -26,6 +26,15 @@ def hosted_app(database_url: str):
     service = Sentinel(database_url, deterministic_workflow())
     api = create_app(service=service, documents=DocumentService(None))
     api.add_middleware(HostedGuard, database_url=database_url)
+    readiness = Readiness(database_url)
+
+    @api.get("/readyz", include_in_schema=False)
+    async def readyz():
+        # /healthz only proves the process answers. This also proves guests can be admitted.
+        ready = await readiness()
+        return JSONResponse({"status": "ready" if ready else "unavailable"},
+                            status_code=200 if ready else 503,
+                            headers={"Cache-Control": "no-store"})
 
     @api.get("/", include_in_schema=False)
     def home():
