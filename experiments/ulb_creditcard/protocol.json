@@ -1,0 +1,53 @@
+{
+  "protocol": "ulb1",
+  "purpose": "Offline fraud-ranking benchmark on real anonymized card transactions. Separate from synthetic p1; no result is combined with it and nothing here is served by the application.",
+  "dataset": {
+    "name": "ULB / Worldline credit card fraud, OpenML 1597 v1",
+    "register": "docs/data/external-dataset-register.md",
+    "sha256": "fdaf12730dc1fc426f318b71349f24f5c5fd00aa1152940be7e7509ae3d89d2a",
+    "rows": 284807
+  },
+  "known_before_freezing": "Total rows, 492 fraud rows, the time range and the duplicate counts. Fraud counts per split, model scores and test results were not computed.",
+  "label": "Class: 1 is fraud as reported by the publisher. How and when each label became known is not published, so label delay cannot be modelled.",
+  "duplicates": "Rows equal in all 31 columns are treated as repeated records: keep the first, drop the rest. Copies share a time, so they cannot cross a split. Rows that repeat features at another time are kept and counted.",
+  "split": {
+    "method": "chronological on Time after removing duplicates; rows in the same second stay together",
+    "fractions": [0.6, 0.2, 0.2],
+    "order": ["train", "validation", "test"]
+  },
+  "features": "V1 to V28 and log1p(Amount). Time is not an input.",
+  "candidates": [
+    {"name": "rule_amount", "kind": "amount_rule", "note": "largest amount first; nothing is learned"},
+    {"name": "rule_outlier", "kind": "outlier_rule", "note": "squared distance from the training average over V1 to V28; labels are not used"},
+    {"name": "logreg", "kind": "logistic_regression", "params": {"C": 1.0, "max_iter": 2000}},
+    {"name": "logreg_balanced", "kind": "logistic_regression", "params": {"C": 1.0, "max_iter": 2000, "class_weight": "balanced"}},
+    {"name": "hgb", "kind": "hist_gradient_boosting", "params": {"learning_rate": 0.1, "max_iter": 200, "max_leaf_nodes": 31}},
+    {"name": "hgb_balanced", "kind": "hist_gradient_boosting", "params": {"learning_rate": 0.1, "max_iter": 200, "max_leaf_nodes": 31, "class_weight": "balanced"}},
+    {"name": "hgb_small", "kind": "hist_gradient_boosting", "params": {"learning_rate": 0.05, "max_iter": 200, "max_leaf_nodes": 8, "min_samples_leaf": 50, "l2_regularization": 10.0}}
+  ],
+  "seed": 7,
+  "selection": "Highest average precision on validation. The earlier candidate wins an exact tie. The reference baseline is the best validation score among the rules and logistic regressions.",
+  "primary_metric": "average precision on the test period",
+  "top_k": 100,
+  "calibration": {
+    "method": "Platt scaling of the selected score, fitted on validation only",
+    "bin_edges": [0.0, 0.001, 0.01, 0.05, 0.2, 0.5, 0.8, 1.0]
+  },
+  "costs": {
+    "status": "assumed for illustration; not from the publisher or any bank",
+    "review": 5,
+    "missed_fraud": 100,
+    "sensitivity_missed_fraud": [50, 250],
+    "rule": "Every alert costs one review. A missed fraud costs missed_fraud. Flag when the calibrated probability is at least review / missed_fraud."
+  },
+  "uncertainty": {
+    "method": "bootstrap over 10-minute blocks of the test period; there are no account ids to resample",
+    "block_seconds": 600,
+    "replicates": 1000,
+    "seed": 11,
+    "interval": [0.025, 0.975]
+  },
+  "repeated_features": "Also report test average precision without test rows whose features match an earlier row, in case repeats flatter the result.",
+  "error_slices": {"amount_edges": [0, 1, 10, 100, 500, null]},
+  "test_access": "Scored once by the test command after selection.json exists. Later runs may only use --reproduce."
+}
