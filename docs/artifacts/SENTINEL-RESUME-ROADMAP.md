@@ -16,7 +16,7 @@ Topics, a first release and items E-H are still open.
 | 2 | **Done** | [README](../../README.md) with results and screenshots, plus a [docs guide](../README.md) | |
 | 3 | **Done** | [Real-data benchmark](../ml/ulb-benchmark.md): 0.794 average precision against 0.744 for logistic regression | The gap is within noise. Only two days of data. |
 | 4 | **Done** | [p1 error analysis](../ml/p1-error-analysis.md) | |
-| 5 | **Done** | [Agent evaluation page](../evals/agents/results-2026-12-18.md) and a ready live plan | No LLM has been evaluated. That needs item F. |
+| 5 | **Done** | [Agent evaluation page](../evals/agents/results-2026-12-18.md) and a ready live plan | The [first live run](../evals/agents/live-run-1-2026-12-18.md) (item F) stopped after one case, on a wrong hold. |
 | 6 | **Done** | [Frontend and readiness workflows](../ci/README.md#frontend-and-demo-checks). All three workflows pass on GitHub. | |
 | 7 | **Partial** | [Dockerfile and Compose file](../runbooks/docker.md). The Compose file validates. | The images were not built, because Docker was not running. |
 | 8 | **Done** | [Recovery race case study](../case-studies/recovery-race.md) | |
