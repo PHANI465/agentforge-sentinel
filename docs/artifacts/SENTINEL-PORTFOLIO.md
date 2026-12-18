@@ -59,10 +59,9 @@ Do not sum different release counts into an invented current total or call them 
 > Try it: https://agentforge-sentinel.vercel.app/
 
 Attach a short walkthrough video and a **synthetic** source-linked finding screenshot.
-Use the live demo as the primary link while the GitHub repository is private; recruiters
-will not gain source access just by receiving its URL. Add a public architecture write-up
-or an explicitly reviewed showcase repository if you later want public source. Preserve
-licenses and never publish `.agent`, session files or private datasets to make the demo easier.
+The [GitHub repository](https://github.com/PHANI465/agentforge-sentinel) is public, so link
+it next to the demo. It has no license yet, so others can read the code but have no clear
+permission to reuse it. Preserve third-party licenses and never publish `.agent`, session files or private datasets to make the demo easier.
 
 Suggested skills: Python, FastAPI, PostgreSQL, React, TypeScript, scikit-learn, API Design,
 Data Validation, Automated Testing, Application Security, LLM Evaluation. Use only skills

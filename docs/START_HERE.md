@@ -41,8 +41,8 @@ work or preserve a killed process. Inspect actual Git and job/recovery state bef
 - DOC01 Part A was delivered at `cecccad`; its [first review](reviews/DOC01-cecccad.md) requested R58/R59. The original [two-finding correction](prompts/CLAUDE_DOC01_REVIEW_FIXES.md) is delivered history.
 - DOC01 re-review at `69b51fe` [closes R59](reviews/DOC01-69b51fe.md); its [unreadable-member correction](prompts/CLAUDE_DOC01_R58_FOLLOWUP.md) is delivered history.
 - DOC01 `7ec46ae` [required one R58 group-race fix](reviews/DOC01-7ec46ae.md). Its [correction prompt](prompts/CLAUDE_DOC01_R58_RACE_FOLLOWUP.md) is delivered history.
-- Private GitHub repo: https://github.com/PHANI465/agentforge-sentinel. Only accepted main
-  is published; Actions disabled. No force/mirror/all-branch push or private data upload.
+- GitHub repo: https://github.com/PHANI465/agentforge-sentinel. It started private and was
+  public when checked on December 18, 2026. Only accepted main is published; Actions disabled. No force/mirror/all-branch push or private data upload.
 - ULB dataset is acquired privately, not trained. p1 and protected final cases unchanged.
 - Small Claude Pro and Codex/ChatGPT connectivity smokes passed. No live quality study,
   Cursor inference or app provider configuration change is implied.

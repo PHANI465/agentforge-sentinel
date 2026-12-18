@@ -1,26 +1,54 @@
 # AgentForge Sentinel
 
-**Understand financial discrepancies. Follow the evidence. Keep people in control.**
+**A fraud investigation workbench that finds suspicious payments, shows the evidence, and leaves the decision to a person.**
 
-Sentinel is a financial investigation project built by **Phaneendra Gavara**.
-It helps you compare financial documents, investigate synthetic transactions,
-and understand why a finding deserves review. Every case action is simulated.
+Built by **Phaneendra Gavara** with Python, FastAPI, PostgreSQL, React, TypeScript and scikit-learn.
+Case data is synthetic and every action is simulated.
 
-[**Try the website**](https://agentforge-sentinel.vercel.app/) ·
-[Sample documents](https://agentforge-sentinel.vercel.app/examples.html) ·
-[What it checks](https://agentforge-sentinel.vercel.app/capabilities.html) ·
-[Project guide](docs/artifacts/AgentForge_Sentinel_Complete_Project_Study_Guide_2026-11-08.md)
+[**Review a sample invoice**](https://agentforge-sentinel.vercel.app/?sample=purchase#review) ·
+[Walk through a recorded case](https://agentforge-sentinel.vercel.app/walkthrough.html) ·
+[Open the live workbench](https://agentforge-sentinel.vercel.app/workbench) ·
+[Documentation guide](docs/README.md)
 
-![Three Sentinel paths: private browser document review, synthetic case investigation with human approval, and a project knowledge assistant.](docs/assets/sentinel-overview.svg)
+## Results
+
+| What was measured | Result | Compared with | Source |
+| --- | --- | --- | --- |
+| Fraud ranking on a later time period (average precision, 18,597 **synthetic** transactions, 109 fraud) | **0.817** (95% interval 0.697 to 0.914) | Rule 0.455, best logistic regression 0.622 | [Model card](docs/ml/model-card.md#results-frozen-test-days-116150-18597-rows-109-fraud-synthetic-truth) |
+| Fraud caught at 15 alerts a day, same test period | **101 of 109**, with 409 false alarms | Rule 84 of 109, with 426 false alarms | [p1 test report](evals/ml/p1/report.md) |
+| Backend tests, November 16 release (Ubuntu) | **1,108 passed**, 1 allowed skip | | [Release handoff](docs/handoff/CODEX-sentinel-hardening.md#final-verification) |
+| Frontend tests, November 16 release (Windows) | **266 passed** | | [Release handoff](docs/handoff/CODEX-sentinel-hardening.md) |
+| Document checks on labeled synthetic files | **22 of 22** expected outcomes across 14 scenarios | Includes normal controls | [Release record](docs/releases/DOCUMENT-INSIGHTS-GITHUB.md) |
+| Amounts read from three official U.S. Treasury reports | **9 of 9** matched | Values transcribed separately from the PDFs | [Evaluation](docs/security/SENTINEL-PILOT-READINESS.md#official-document-evaluation) |
+
+The synthetic fraud patterns are learnable by design, so these scores say nothing about a real bank.
+
+## What it looks like
+
+| A finding, traced to its source | A proposal, waiting for a person |
+| --- | --- |
+| ![The document reviewer flags a 20 dollar unit price difference between an invoice and its purchase order, and shows the matching purchase order row.](docs/assets/document-finding.png) | ![The case workbench lists the evidence and the investigation result, then waits for Approve or Reject.](docs/assets/workbench-approval.png) |
+
+Both are unedited captures of the app running locally on synthetic data.
+
+## Hard problems solved
+
+- **Cleaning up without losing a live process.** A process could fork after the process list was read, so cleanup forgot a running child. Review rejected three versions before [the fix](docs/reviews/DOC01-8f7bd87.md) held.
+- **Actions that run once, even when retried.** The server checks the approval and returns the first result on a retry. [Test](tests/test_thin_path.py) · [Design](docs/decisions/0002-thin-path-storage-and-api.md)
+- **No peeking at the future in ML evaluation.** Splits follow time, and validation uses only fraud labels that would have been known by then. [Protocol](docs/ml/experiment-protocol.md)
+- **Limits shared by every server instance.** PostgreSQL counts requests, and the app's own database role cannot read or edit the counters. [SQL](hosting/vercel/request-limits.sql) · [Tests](tests/test_hosted_request_limits.py)
 
 ## Try it in three minutes
 
 1. Open the [invoice and delivery example](https://agentforge-sentinel.vercel.app/?sample=purchase#review) and select **Try the sample**.
-2. Compare the invoice, order, delivery record and trusted vendor baseline. Open a finding's source to check the numbers yourself.
-3. Open the [live workbench](https://agentforge-sentinel.vercel.app/workbench), start a synthetic case, investigate it, and explicitly approve before executing a simulated action.
+2. Open a finding's source and check the numbers yourself.
+3. Follow the [recorded case](https://agentforge-sentinel.vercel.app/walkthrough.html), or start your own in the [live workbench](https://agentforge-sentinel.vercel.app/workbench). The first two steps and the recorded case work even when the live workbench is down.
 
-Prefer an explanation first? Follow the [five-step case walkthrough](https://agentforge-sentinel.vercel.app/walkthrough.html).
-[IAF](https://agentforge-sentinel.vercel.app/iaf.html), the project assistant, answers questions about Sentinel and its creator.
+[More sample documents](https://agentforge-sentinel.vercel.app/examples.html) ·
+[What it checks](https://agentforge-sentinel.vercel.app/capabilities.html) ·
+[IAF, the project assistant](https://agentforge-sentinel.vercel.app/iaf.html)
+
+![Three Sentinel paths: private browser document review, synthetic case investigation with human approval, and a project knowledge assistant.](docs/assets/sentinel-overview.svg)
 
 ## What you get
 
@@ -129,6 +157,7 @@ public documents. Reporting measurement remains a prototype. See the
 
 | Read next | Purpose |
 | --- | --- |
+| [Documentation guide](docs/README.md) | The few documents worth reading, separated from the process archive |
 | [Security review](docs/security/PROJECT-REVIEW-2026-11-15.md) | Findings, evidence, priorities and verification limits |
 | [Usage and scaling plan](docs/artifacts/SENTINEL-USAGE-AND-SCALING.md) | Practical demos, phased growth and useful metrics |
 | [Resume, LinkedIn and profile guide](docs/artifacts/SENTINEL-PORTFOLIO.md) | Evidence-backed wording and a reusable personal-assistant profile |
