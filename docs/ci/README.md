@@ -1,6 +1,6 @@
 # Backend CI (C06)
 
-Audience: whoever integrates or runs the backend checks. Refreshed for the accepted f38e920 release (review e7fc868: R25, R27). The frontend/browser workflow is separate.
+Audience: whoever integrates or runs the backend checks. Refreshed for the accepted f38e920 release (review e7fc868: R25, R27). The frontend and demo checks are [described below](#frontend-and-demo-checks).
 
 ## What runs
 
@@ -34,6 +34,20 @@ Third-party actions are pinned to full commit SHAs, resolved from their tags on 
 | actions/checkout | v4.4.0 | `11d5960a326750d5838078e36cf38b85af677262` |
 | astral-sh/setup-uv | v6.8.0 | `d0cc045d04ccac9d8b7881df0226f9e82c39688e` |
 | actions/setup-node | v4.4.0 | `49933ea5288caeca8642d1e84afbd3f7d6820020` |
+
+## Frontend and demo checks
+
+Added December 18, 2026. GitHub Actions is disabled for this repository, so **neither workflow
+has run on GitHub yet**.
+
+| Workflow | Runs | Tried locally on Windows |
+| --- | --- | --- |
+| `frontend.yml` | `npm ci`, type check, tests and production build, on the same triggers as the backend | All four passed, with 270 tests |
+| `demo-readiness.yml` | Every 6 hours, checks the public home page and `/readyz` | Passed against a ready stub, recovered from one 503, and failed when 503 persisted |
+
+The readiness check never calls `/demo/session`, because that uses a limited guest start. The
+live site doesn't have `/readyz` until this branch is deployed and returns 404 today, so enable
+the schedule after the next release. Browser suites stay local because they need a full stack.
 
 ## Package verification
 

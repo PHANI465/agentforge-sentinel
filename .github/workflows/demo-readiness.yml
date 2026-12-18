@@ -1,0 +1,35 @@
+# Checks that the public demo can admit a visitor. It only reads: it never calls the session
+# endpoint, which would use one of the limited guest starts. No secrets and no checkout.
+name: demo-readiness
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: demo-readiness
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      SITE: https://agentforge-sentinel.vercel.app
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Home page
+        run: |
+          curl -fsSL --max-time 20 --retry 2 --retry-delay 5 "$SITE/" | grep "AgentForge Sentinel" > /dev/null
+
+      - name: Demo database and request limiter
+        run: |
+          # The database sleeps when idle, so the first answer can be a short-lived 503.
+          # The endpoint reuses each result for 15 seconds, so wait longer than that.
+          body=$(curl -fsS --max-time 20 --retry 2 --retry-delay 20 "$SITE/readyz")
+          [ "$body" = '{"status":"ready"}' ]
