@@ -121,7 +121,10 @@ python -m http.server 8080 --bind 127.0.0.1 --directory public_site/static
 Open `http://127.0.0.1:8080`. Document samples and the recorded walkthrough work locally;
 the IAF API and live case links use the hosted service.
 
-**The full case workbench** uses Python 3.11+, uv, Node 22.12+ within the Node 22
+**With Docker**, see the [Docker guide](docs/runbooks/docker.md). The Compose file validates,
+but the image build has not been tested yet.
+
+**The full case workbench** without Docker uses Python 3.11+, uv, Node 22.12+ within the Node 22
 series, and native PostgreSQL binaries.
 
 ```powershell

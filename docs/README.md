@@ -17,7 +17,7 @@ releases. You don't need them to understand Sentinel. Start with the short list.
 | What can the browser document reviewer read? | [Layouts and limits](ui/PUBLIC-DOCUMENT-INSIGHTS.md) |
 | What are the security risks and limits? | [Security review](security/PROJECT-REVIEW-2026-11-15.md) and [pilot readiness](security/SENTINEL-PILOT-READINESS.md) |
 | How much load was measured? | [Local capacity test](benchmarks/PERF01-local-capacity.md) |
-| How do I run or deploy it? | [Setup](../SETUP.md), [local operations](runbooks/local-operations.md), [Vercel release](../hosting/vercel/README.md) |
+| How do I run or deploy it? | [Setup](../SETUP.md), [Docker](runbooks/docker.md), [local operations](runbooks/local-operations.md), [Vercel release](../hosting/vercel/README.md) |
 | Why was it built this way? | [Numbered decisions](decisions/) |
 
 ## Process archive

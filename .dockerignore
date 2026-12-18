@@ -1,0 +1,16 @@
+# Allow only what the images copy. Private data, tokens and local state never enter the build.
+*
+!pyproject.toml
+!uv.lock
+!src
+!ml
+!data_pipeline
+!web
+!docker
+**/node_modules
+**/dist
+**/__pycache__
+**/*.egg-info
+**/.env*
+**/.agent
+web/e2e/.runtime

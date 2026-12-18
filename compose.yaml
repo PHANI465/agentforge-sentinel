@@ -1,0 +1,55 @@
+# One-command local demo with synthetic data. Passwords come from .env, which Git ignores.
+# See docs/runbooks/docker.md.
+name: sentinel
+
+services:
+  db:
+    image: postgres:16-bookworm@sha256:8689d381567b857f523c0ec651a5b9143b352dc8b6c96c6823c566ba54a7458a
+    environment:
+      POSTGRES_DB: sentinel
+      POSTGRES_PASSWORD: ${SENTINEL_DB_OWNER_PASSWORD:?set it in .env}
+    volumes:
+      - sentinel-db:/var/lib/postgresql/data
+    healthcheck:
+      # TCP, because the image's first-run setup server only listens on a local socket.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "sentinel"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # Runs once as the database owner: migrations, then the restricted role the API uses.
+  setup:
+    build: {context: ., target: api}
+    image: sentinel-api
+    command: ["sh", "-c", "python -m sentinel.cli migrate && python -m sentinel.cli grant-runtime"]
+    environment:
+      SENTINEL_DATABASE_URL: postgresql://postgres@db:5432/sentinel
+      PGPASSWORD: ${SENTINEL_DB_OWNER_PASSWORD:?set it in .env}
+      SENTINEL_RUNTIME_PASSWORD: ${SENTINEL_DB_RUNTIME_PASSWORD:?set it in .env}
+    healthcheck: {disable: true}
+    depends_on:
+      db: {condition: service_healthy}
+
+  api:
+    build: {context: ., target: api}
+    image: sentinel-api
+    environment:
+      SENTINEL_DATABASE_URL: postgresql://sentinel_runtime@db:5432/sentinel
+      PGPASSWORD: ${SENTINEL_DB_RUNTIME_PASSWORD:?set it in .env}
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+    depends_on:
+      setup: {condition: service_completed_successfully}
+
+  web:
+    build: {context: ., target: web}
+    image: sentinel-web
+    ports:
+      - "127.0.0.1:8080:8080"
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+    depends_on:
+      api: {condition: service_healthy}
+
+volumes:
+  sentinel-db:
