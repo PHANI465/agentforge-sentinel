@@ -1,0 +1,45 @@
+{
+  "protocol_sha256": "079d167c24a540282d96a19b7768e7ebe50c34df719352a9baf9afd8a1540238",
+  "splits": {
+    "train": {
+      "rows": 170235,
+      "fraud": 342,
+      "seconds": [
+        0,
+        120392
+      ]
+    },
+    "validation": {
+      "rows": 56745,
+      "fraud": 57,
+      "seconds": [
+        120393,
+        145233
+      ]
+    },
+    "test": {
+      "rows": 56746,
+      "seconds": [
+        145234,
+        172792
+      ]
+    }
+  },
+  "validation_average_precision": {
+    "rule_amount": 0.002002,
+    "rule_outlier": 0.023686,
+    "logreg": 0.62356,
+    "logreg_balanced": 0.753208,
+    "hgb": 0.069574,
+    "hgb_balanced": 0.779776,
+    "hgb_small": 0.778526
+  },
+  "selected": "hgb_balanced",
+  "reference": "logreg_balanced",
+  "environment": {
+    "python": "3.11.14",
+    "numpy": "2.4.6",
+    "scikit_learn": "1.9.1",
+    "platform": "Windows"
+  }
+}

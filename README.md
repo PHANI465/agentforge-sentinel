@@ -16,12 +16,13 @@ Case data is synthetic and every action is simulated.
 | --- | --- | --- | --- |
 | Fraud ranking on a later time period (average precision, 18,597 **synthetic** transactions, 109 fraud) | **0.817** (95% interval 0.697 to 0.914) | Rule 0.455, best logistic regression 0.622 | [Model card](docs/ml/model-card.md#results-frozen-test-days-116150-18597-rows-109-fraud-synthetic-truth) |
 | Fraud caught at 15 alerts a day, same test period | **101 of 109**, with 409 false alarms | Rule 84 of 109, with 426 false alarms | [p1 test report](evals/ml/p1/report.md) |
+| Fraud ranking on **real**, anonymized card transactions (average precision, later time period, 74 fraud in 56,746) | **0.794** (95% interval 0.670 to 0.893) | Logistic regression 0.744, best simple rule 0.048. The lead over logistic regression is within noise. | [ULB benchmark](docs/ml/ulb-benchmark.md) |
 | Backend tests, November 16 release (Ubuntu) | **1,108 passed**, 1 allowed skip | | [Release handoff](docs/handoff/CODEX-sentinel-hardening.md#final-verification) |
 | Frontend tests, November 16 release (Windows) | **266 passed** | | [Release handoff](docs/handoff/CODEX-sentinel-hardening.md) |
 | Document checks on labeled synthetic files | **22 of 22** expected outcomes across 14 scenarios | Includes normal controls | [Release record](docs/releases/DOCUMENT-INSIGHTS-GITHUB.md) |
 | Amounts read from three official U.S. Treasury reports | **9 of 9** matched | Values transcribed separately from the PDFs | [Evaluation](docs/security/SENTINEL-PILOT-READINESS.md#official-document-evaluation) |
 
-The synthetic fraud patterns are learnable by design, so these scores say nothing about a real bank.
+The two model results are separate experiments and can't be compared. The synthetic fraud patterns are learnable by design, and the real data covers only two days. Neither shows how the model would perform at a bank.
 
 ## What it looks like
 
@@ -100,7 +101,7 @@ also supports a registered scikit-learn model and optional bounded investigator 
 
 - The published p1 snapshot contains **82,819 synthetic transactions across 600 fictional accounts**. [Dataset and provenance](https://agentforge-sentinel.vercel.app/dataset.html).
 - The browser library has **24 synthetic sample files** plus two labeled U.S. Treasury reports. Normal controls accompany discrepancy examples. [Layouts and limits](docs/ui/PUBLIC-DOCUMENT-INSIGHTS.md).
-- A public dataset acquired separately did **not** train p1. Synthetic performance does not establish real-world fraud accuracy.
+- The separate [real-data benchmark](docs/ml/ulb-benchmark.md) did **not** train p1 and isn't used by the app. Synthetic performance does not establish real-world fraud accuracy.
 - Browser review accepts up to 10 supported files, **10 MB per file and 20 MB combined**, with a 40-page PDF limit. Older `.doc` files need conversion to `.docx`; scanned PDFs need OCR that this release does not provide.
 - Browser review keeps files in the tab. Local worker uploads use local storage. Synthetic workbench sessions expire, but their database records are not automatically erased at expiry.
 - There are no bank connections, real payment execution, production Reports screen, or validated customer-scale capacity claims.

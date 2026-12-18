@@ -8,6 +8,7 @@ releases. You don't need them to understand Sentinel. Start with the short list.
 | Question | Read |
 | --- | --- |
 | How good is the fraud model, and where does it fail? | [Model card](ml/model-card.md) |
+| Does the approach work on real transactions? | [ULB benchmark](ml/ulb-benchmark.md) |
 | How was it tested without peeking at the future? | [Experiment protocol](ml/experiment-protocol.md) |
 | Where did the training data come from? | [Data card](ml/data-card.md) |
 | How do the three investigation roles work? | [Three-role workflow decision](decisions/0007-three-role-workflow.md) |

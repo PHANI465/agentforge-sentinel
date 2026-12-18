@@ -43,7 +43,8 @@ work or preserve a killed process. Inspect actual Git and job/recovery state bef
 - DOC01 `7ec46ae` [required one R58 group-race fix](reviews/DOC01-7ec46ae.md). Its [correction prompt](prompts/CLAUDE_DOC01_R58_RACE_FOLLOWUP.md) is delivered history.
 - GitHub repo: https://github.com/PHANI465/agentforge-sentinel. It started private and was
   public when checked on December 18, 2026. Only accepted main is published; Actions disabled. No force/mirror/all-branch push or private data upload.
-- ULB dataset is acquired privately, not trained. p1 and protected final cases unchanged.
+- The ULB dataset stays in private local storage. It was used only for the separate
+  [ulb1 benchmark](ml/ulb-benchmark.md) on December 18, 2026. p1 and protected final cases unchanged.
 - Small Claude Pro and Codex/ChatGPT connectivity smokes passed. No live quality study,
   Cursor inference or app provider configuration change is implied.
 - [Original DOC01 handoff](prompts/CLAUDE_EXPANSION_AFTER_M1.md) is delivered

@@ -23,6 +23,9 @@ are excluded from Git by data/private/. Keep dataset licenses distinct from soft
   Do not feed PCA columns to p1, infer account IDs, combine its AP with p1's synthetic AP,
   or describe two observed days as realistic long-term bank behavior.
 
+Update, December 18, 2026: used for the separate [ulb1 benchmark](../ml/ulb-benchmark.md).
+The raw file is unchanged and still excluded from Git.
+
 The [machine-readable acquisition manifest](ulb-1597-acquisition.json) records identity,
 license observations and checksums without data rows. Download took about 46 seconds;
 it is not a training or inference benchmark. No p1 bytes changed.
