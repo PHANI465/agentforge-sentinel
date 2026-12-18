@@ -5,7 +5,8 @@ engineer, ML engineer/MLOps, data scientist and AI software engineer.
 Status: items 1-9 ran unattended on December 18, 2026, on local branch
 `task/claude-resume-roadmap`. Later that day the owner restored the demo (A), approved
 publishing and deploying the work with a visual redesign (B), and turned on GitHub Actions (C).
-Items D-H are still open.
+They then chose the MIT License (part of D).
+Topics, a first release and items E-H are still open.
 
 ## Results of the December 18 run
 

@@ -103,8 +103,8 @@ Do not sum different release counts into an invented current total or call them 
 
 Attach a short walkthrough video and a **synthetic** source-linked finding screenshot.
 The [GitHub repository](https://github.com/PHANI465/agentforge-sentinel) is public, so link
-it next to the demo. It has no license yet, so others can read the code but have no clear
-permission to reuse it. Preserve third-party licenses and never publish `.agent`, session files or private datasets to make the demo easier.
+it next to the demo. It uses the [MIT License](../../LICENSE), so others may reuse
+the code if they keep the copyright notice. Preserve third-party licenses and never publish `.agent`, session files or private datasets to make the demo easier.
 
 Suggested skills: Python, FastAPI, PostgreSQL, React, TypeScript, scikit-learn, API Design,
 Data Validation, Automated Testing, Application Security, LLM Evaluation. Use only skills

@@ -174,6 +174,14 @@ public documents. Reporting measurement remains a prototype. See the
 | [Complete study guide](docs/artifacts/AgentForge_Sentinel_Complete_Project_Study_Guide_2026-11-08.md) | Full project idea and implementation history |
 | [Start here](docs/START_HERE.md) | Durable context for a new contributor or assistant chat |
 
-Owner: **Phaneendra Gavara / PHANI465**. Third-party code, public reports and model/data
+## License
+
+Sentinel's own code is available under the [MIT License](LICENSE). Bundled third-party files keep
+their own licenses: the [Geist font](public_site/static/LICENSE-Geist),
+[PDF.js](public_site/static/vendor/pdfjs/LICENSE), [fflate](public_site/static/vendor/fflate-LICENSE.txt)
+and the [document worker's dependencies](tools/document_worker/THIRD_PARTY_NOTICES.md). The
+[external dataset](docs/data/external-dataset-register.md) is not included and has its own terms.
+
+Owner: **Phaneendra Gavara / PHANI465**. Public reports and model/data
 provenance retain their source credits. Vercel publication uses the
 [combined release procedure](hosting/vercel/README.md); a GitHub push alone does not deploy it.

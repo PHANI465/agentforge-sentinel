@@ -39,7 +39,7 @@
 
 ## Next action
 
-The owner chooses a license, then decides on the live LLM evaluation.
+The owner decides on the live LLM evaluation. The MIT License was added on December 18, 2026 at their request.
 
 ## Coordination and provenance
 
