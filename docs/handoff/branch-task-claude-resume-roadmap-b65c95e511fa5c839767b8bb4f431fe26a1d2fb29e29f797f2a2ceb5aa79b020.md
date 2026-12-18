@@ -17,27 +17,30 @@
 - p1 error analysis from published outputs, the agent evaluation page with a live plan, a case study and resume bullets.
 - Frontend and demo-readiness workflows, a Dockerfile and a Compose file.
 
+- A visual redesign of the public site and workbench, added later on December 18. The colors follow three-part business forms: white invoice, canary order, pink delivery. Red marks a mismatch only.
+
 ## Verified
 
 - Hosted guard and readiness -> `pytest tests/test_hosted_request_limits.py` -> 9 passed on Windows with disposable PostgreSQL.
 - Frontend -> `npm ci`, `npm run typecheck`, `npm test`, `npm run build` -> passed, 270 tests.
 - Benchmark rules -> `pytest tests/ml/test_ulb_benchmark.py` -> 8 passed. `fit` and `test` with `--reproduce` both returned `{"reproduced": true}`.
 - Agent tools -> C0 and C2-det over 15 development cases and the pilot preflight -> all attempts completed. The plan's deterministic commands were rehearsed.
+- Redesign -> 271 frontend tests, 56 site unit tests, three site browser suites, and the 19-case workbench and 10-case trace suites -> all passed on Windows. No sideways scrolling at 390 px. Text and control colors meet WCAG AA contrast.
 - Docker -> `docker compose config` -> valid. The API and web steps ran outside Docker from a copy holding only the allowed files.
 - Readiness workflow script -> passed against a ready stub, recovered from one 503, failed on a lasting 503 and on today's live site (404).
 
 ## Not verified / gaps
 
 - The workflows have never run on GitHub, and the Docker images have not been built.
-- The new hosted code is not deployed. The browser suites and the packaged hosted smoke were not run.
+- The new hosted code is not deployed. The document upload browser suite was not run.
 - No LLM was evaluated. Ubuntu was not used in this run.
-- The live site still returned 503 on `/v1/session` during the run.
+- The live site returned 503 during the run. The owner then applied `request-limits.sql` in Neon, and `/v1/session` returned 401 twice afterwards.
 - `docs/artifacts/SENTINEL-PROFILE.json` is a dated profile and still says the repository is private.
 - STATUS, TASK_QUEUE and the decision ledger were left for the integrator.
 
 ## Next action
 
-The owner applies `hosting/vercel/request-limits.sql` to the demo database, then reviews this branch.
+The owner reviews this branch, then decides on merge, push and a combined Vercel release.
 
 ## Coordination and provenance
 

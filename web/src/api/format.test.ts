@@ -3,6 +3,7 @@ import {
   artifactLabel,
   factLabel,
   formatMoney,
+  formatTime,
   formatScore,
   investigatorLabel,
   messageFor,
@@ -10,6 +11,14 @@ import {
   unconfirmedMessage,
 } from "./format";
 import { moneyFromParts } from "./format";
+
+describe("times", () => {
+  it("shows UTC with seconds and leaves other text alone", () => {
+    expect(formatTime("2026-12-18T09:05:25.254500Z")).toBe("Dec 18, 2026, 09:05:25 UTC");
+    expect(formatTime("2026-12-18T23:30:00-07:00")).toBe("Dec 19, 2026, 06:30:00 UTC");
+    expect(formatTime("unknown")).toBe("unknown");
+  });
+});
 
 describe("money and labels", () => {
   it("places the decimal from the exponent without binary division", () => {

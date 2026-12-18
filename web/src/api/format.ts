@@ -56,6 +56,14 @@ export function messageFor(code: string, details: string[]): string {
 }
 
 /** Integer minor units, decimal point placed by the currency exponent. No binary float. */
+/** Readable UTC time. Anything that is not a timestamp is shown unchanged. */
+export function formatTime(value: string): string {
+  const time = new Date(value);
+  if (Number.isNaN(time.getTime())) return value;
+  const day = time.toLocaleDateString("en-US", { timeZone: "UTC", year: "numeric", month: "short", day: "numeric" });
+  return `${day}, ${time.toISOString().slice(11, 19)} UTC`;
+}
+
 export function formatMoney(amount: Money): string {
   const units = amount.minor_units;
   if (!Number.isSafeInteger(units) || units <= 0) return "Amount unavailable";

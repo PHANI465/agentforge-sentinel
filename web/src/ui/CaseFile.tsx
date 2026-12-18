@@ -11,6 +11,7 @@ import {
   formatCount,
   formatMoney,
   formatScore,
+  formatTime,
   investigatorLabel,
   operationLabel,
   probabilityCaution,
@@ -136,11 +137,12 @@ export function CaseFile({
       ) : null}
       {scoring ? <StoredModel model={scoring.model} /> : null}
       {scoring ? <StoredInputs inputs={scoring.inputs} /> : null}
+      <div className="pair">
       <div className="block">
         <h3>Transaction</h3>
         <p>Account {detail.transaction.account_id}</p>
-        <p>Occurred {detail.transaction.occurred_at}</p>
-        <p>Ingested {detail.transaction.ingested_at}</p>
+        <p>Occurred {formatTime(detail.transaction.occurred_at)}</p>
+        <p>Ingested {formatTime(detail.transaction.ingested_at)}</p>
       </div>
       <div className="block">
         <h3>Evidence</h3>
@@ -160,6 +162,7 @@ export function CaseFile({
           ))}
         </ul>
       </div>
+      </div>
       <div className="block">
         <h3>Investigation</h3>
         {detail.agent_runs.length === 0 ? <p>{noRunsText(workflowCount)}</p> : null}
@@ -178,7 +181,7 @@ export function CaseFile({
           </div>
         ))}
       </div>
-      <div className="block">
+      <div className={intent && !intent.action ? "block decision" : "block"}>
         <h3>Proposed action</h3>
         {intent ? <Proposal intent={intent} /> : <p>No action is proposed for revision {detail.case.revision}.</p>}
         {recoveryRequired(detail, audit) ? (
@@ -248,7 +251,7 @@ export function CaseFile({
           {audit.map((event) => (
             <li key={event.id}>
               {eventLabel(event.event_type)} at revision {event.case_revision}, {event.outcome},{" "}
-              {event.occurred_at}
+              {formatTime(event.occurred_at)}
             </li>
           ))}
         </ol>
@@ -274,8 +277,8 @@ function Proposal({ intent }: { intent: NonNullable<ReturnType<typeof currentInt
       <p className="meta hash">Evidence snapshot {intent.intent.evidence_snapshot_sha256}</p>
       {intent.approval ? (
         <p>
-          Decision {intent.approval.decision}, expires {intent.approval.expires_at}
-          {intent.approval.consumed_at ? `, consumed ${intent.approval.consumed_at}` : ""}
+          Decision {intent.approval.decision}, expires {formatTime(intent.approval.expires_at)}
+          {intent.approval.consumed_at ? `, consumed ${formatTime(intent.approval.consumed_at)}` : ""}
         </p>
       ) : (
         <p>Waiting for a human decision.</p>

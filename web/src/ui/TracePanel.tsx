@@ -1,3 +1,4 @@
+import { formatTime } from "../api/format";
 import { useEffect, useRef, useState } from "react";
 import type { SentinelClient } from "../api/client";
 import type { Claim, InvestigationTrace, RoleAttempt, RoleOutput, ToolResult, WorkflowTrace } from "../api/trace";
@@ -228,7 +229,7 @@ function TraceBody({
   return (
     <>
       <p>
-        Read at {trace.read_at} for case revision {trace.case_revision}.{" "}
+        Read at {formatTime(trace.read_at)} for case revision {trace.case_revision}.{" "}
         <button type="button" className="secondary" onClick={onRefresh}>
           Refresh trace
         </button>
@@ -360,8 +361,8 @@ function SelectedWorkflow({
           This is an earlier workflow. It is history only; any current proposal is shown under Proposed action above.
         </p>
       ) : null}
-      <p>Case revision {workflow.case_revision}. Started {workflow.started_at}. Deadline {workflow.deadline_at}.</p>
-      {workflow.finished_at ? <p>Finished {workflow.finished_at}.</p> : null}
+      <p>Case revision {workflow.case_revision}. Started {formatTime(workflow.started_at)}. Deadline {formatTime(workflow.deadline_at)}.</p>
+      {workflow.finished_at ? <p>Finished {formatTime(workflow.finished_at)}.</p> : null}
       {deadline ? <p className={workflow.deadline_status === "before_deadline" ? undefined : "hold"}>{deadline}</p> : null}
       {terminal ? <p>{terminal}</p> : null}
       <p>
@@ -450,8 +451,8 @@ function Attempt({
         </p>
       ) : null}
       <p className="meta">
-        Started {attempt.started_at}
-        {attempt.finished_at ? `, ended ${attempt.finished_at}` : ", no end recorded"}. {elapsedText(attempt.elapsed_ms)}{" "}
+        Started {formatTime(attempt.started_at)}
+        {attempt.finished_at ? `, ended ${formatTime(attempt.finished_at)}` : ", no end recorded"}. {elapsedText(attempt.elapsed_ms)}{" "}
         {usageText(attempt.usage)}
       </p>
       {attempt.output ? (

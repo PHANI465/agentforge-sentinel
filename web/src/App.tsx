@@ -3,6 +3,7 @@ import { createClient } from "./api/client";
 import type { SentinelClient } from "./api/client";
 import type { DocumentClient } from "./api/documents";
 import type { SessionView } from "./api/types";
+import { Mark } from "./ui/Mark";
 import { SignIn } from "./ui/SignIn";
 import { Workbench } from "./ui/Workbench";
 
@@ -45,6 +46,12 @@ function HostedSignIn({
   }
 
   return (
+    <>
+    <header className="top">
+      <a className="home" href="/"><Mark />AgentForge Sentinel</a>
+      <a href="/walkthrough.html">Case walkthrough</a>
+    </header>
+    <main className="entry">
     <section className="sign-in">
       <h1>Try the analyst workbench</h1>
       <p>Review one suspicious payment the way a fraud analyst would. It takes about three minutes.</p>
@@ -67,8 +74,19 @@ function HostedSignIn({
           <p><a href="/walkthrough.html">Open the recorded case</a></p>
         </>
       )}
-      <p className="muted">All data is synthetic and your session lasts 30 minutes. No money moves.</p>
+      <p className="meta">All data is synthetic and your session lasts 30 minutes. No money moves.</p>
     </section>
+    <aside className="case-sheet" aria-label="The case you will review">
+      <h2>The case you will review</h2>
+      <p className="amount">2450.00 USD</p>
+      <dl>
+        <div><dt>Earlier debits</dt><dd>4, all under 125 USD</dd></div>
+        <div><dt>Rule score</dt><dd>1, alert at 0.5</dd></div>
+        <div><dt>Decision</dt><dd>Waiting for you</dd></div>
+      </dl>
+    </aside>
+    </main>
+    </>
   );
 }
 

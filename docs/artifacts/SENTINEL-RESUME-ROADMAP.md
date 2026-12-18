@@ -3,14 +3,14 @@
 Prepared December 17, 2026 against GitHub `main` at `9467883`. Target roles: AI/LLM
 engineer, ML engineer/MLOps, data scientist and AI software engineer.
 Status: items 1-9 ran unattended on December 18, 2026, on local branch
-`task/claude-resume-roadmap`. Nothing was pushed, merged or deployed. Items A-H still need the
-owner.
+`task/claude-resume-roadmap`. Nothing was pushed, merged or deployed. The owner finished
+item A later that morning: the live demo works again. Items B-H still need the owner.
 
 ## Results of the December 18 run
 
 | # | Status | What exists now | What is missing |
 | --- | --- | --- | --- |
-| 1 | **Done** | [Readiness endpoint](../../hosting/vercel/README.md#session-authority-and-limits), a clearer entry screen and a recorded-case fallback. Tests cover a missing function and an unreachable database. | Not deployed. The live demo still returned 503 that morning. |
+| 1 | **Done** | [Readiness endpoint](../../hosting/vercel/README.md#session-authority-and-limits), a clearer entry screen and a recorded-case fallback. Tests cover a missing function and an unreachable database. | Not deployed. The outage itself was fixed on December 18 when the owner ran the SQL in Neon. |
 | 2 | **Done** | [README](../../README.md) with results and screenshots, plus a [docs guide](../README.md) | |
 | 3 | **Done** | [Real-data benchmark](../ml/ulb-benchmark.md): 0.794 average precision against 0.744 for logistic regression | The gap is within noise. Only two days of data. |
 | 4 | **Done** | [p1 error analysis](../ml/p1-error-analysis.md) | |

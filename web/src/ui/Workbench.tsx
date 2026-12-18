@@ -2,7 +2,8 @@ import { Component, useCallback, useEffect, useRef, useState, type ReactNode } f
 import type { SentinelClient } from "../api/client";
 import { createDocumentClient, type DocumentClient } from "../api/documents";
 import { allows } from "../api/case";
-import { investigatorLabel } from "../api/format";
+import { formatTime, investigatorLabel } from "../api/format";
+import { Mark } from "./Mark";
 import { ModelSection, ScorerStrip, useAnalysis } from "./AnalysisPanel";
 import { beginExecution, finishExecution } from "../api/idempotency";
 import type { ExecutionAttempt } from "../api/idempotency";
@@ -237,13 +238,13 @@ export function Workbench({
       </a>
       <header className="top">
         <div>
-          <h1>Sentinel analyst</h1>
+          <h1><Mark />Sentinel analyst</h1>
           <p className="session-line">
             {overview ? investigatorLabel(overview.investigator) : "Loading investigator mode"}
           </p>
           <p className="session-line">
             {session.actor_kind === "human" ? "Human session" : "System session"} expires{" "}
-            {session.expires_at}. {capabilityLine(session)}
+            {formatTime(session.expires_at)}. {capabilityLine(session)}
           </p>
         </div>
         <button type="button" className="secondary" onClick={onSignOut}>
@@ -253,7 +254,6 @@ export function Workbench({
       <p className="status" role="status">
         {notice}
       </p>
-      <ScorerStrip state={analysis} />
       {overview ? (
         <dl className="counts" aria-label="Session overview">
           <div>
@@ -400,6 +400,7 @@ export function Workbench({
         )}
         </CasePaneBoundary>
       </div>
+      <ScorerStrip state={analysis} />
       {allows(session, "analyze_document") ? (
         // Separate from casework: no path from here into cases, investigations or actions.
         <DocumentReview key={session.session_id} documents={documents} token={token} sessionId={session.session_id} />
