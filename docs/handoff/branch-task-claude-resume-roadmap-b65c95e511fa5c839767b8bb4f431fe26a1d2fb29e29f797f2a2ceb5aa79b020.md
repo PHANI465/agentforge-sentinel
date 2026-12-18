@@ -3,7 +3,7 @@
 - Task and acceptance criteria: items 1-9 of [the resume roadmap](../artifacts/SENTINEL-RESUME-ROADMAP.md), an unattended run the owner scheduled
 - Tool and worktree: Claude Code, `E:/PHANI/sentinel-wt/claude-resume-roadmap`
 - Updated: December 18, 2026, MST
-- State: ready for owner review. Nothing was pushed, merged or deployed.
+- State: published on `main` and live on Vercel since December 18, 2026, with the owner's approval. Vercel runs source `de7cc66`; later commits change tests and documentation only.
 - Code reference tested before this note: focused tests per item, listed below
 - Final check evidence: run after this note's commit; see `.agent/last-check.json` and the final chat report
 - Base: `origin/main` at `9467883`
@@ -31,8 +31,7 @@
 
 ## Not verified / gaps
 
-- The workflows have never run on GitHub, and the Docker images have not been built.
-- The new hosted code is not deployed. The document upload browser suite was not run.
+- The Docker images have not been built. The document upload browser suite was not run.
 - No LLM was evaluated. Ubuntu was not used in this run.
 - The live site returned 503 during the run. The owner then applied `request-limits.sql` in Neon, and `/v1/session` returned 401 twice afterwards.
 - `docs/artifacts/SENTINEL-PROFILE.json` is a dated profile and still says the repository is private.
@@ -40,7 +39,7 @@
 
 ## Next action
 
-The owner reviews this branch, then decides on merge, push and a combined Vercel release.
+The owner chooses a license, then decides on the live LLM evaluation.
 
 ## Coordination and provenance
 

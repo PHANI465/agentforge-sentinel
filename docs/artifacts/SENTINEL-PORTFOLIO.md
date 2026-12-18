@@ -49,7 +49,7 @@ coding assistants that you directed and reviewed.
 | --- | --- |
 | Benchmarked seven fraud-ranking approaches on 284,807 real, anonymized card transactions, with the protocol committed before a single scoring of the later test period; the selected model reached 0.794 average precision. | [ULB benchmark](../ml/ulb-benchmark.md). Two days of public data. Logistic regression reached 0.744 and the gap is within noise. |
 | Packaged a versioned scikit-learn model that loads only when its hash, feature version and library version match, with a read-only command that reproduces the frozen evaluation. | [Model card](../ml/model-card.md). Trained on synthetic data. |
-| Diagnosed why a health check stayed green while the public demo was down, and added a readiness check for the database and request limiter. | [Hosting guide](../../hosting/vercel/README.md). Tested locally. Use it after the new version is deployed. |
+| Diagnosed why a health check stayed green while the public demo was down, and added a readiness check for the database and request limiter. | [Hosting guide](../../hosting/vercel/README.md). Live since December 18, 2026. |
 
 ### Data scientist
 
@@ -65,15 +65,15 @@ coding assistants that you directed and reviewed.
 | --- | --- |
 | Built a fraud investigation workbench with FastAPI, PostgreSQL, React and TypeScript, with human approval and simulated actions that run once even when retried. | [Storage and API decision](../decisions/0002-thin-path-storage-and-api.md). Synthetic data. |
 | Fixed a Linux process race that could leave a parser running untracked, and proved the fix with a test that forces the exact failing order. | [Case study](../case-studies/recovery-race.md). Local worker. |
-| Reached 1,108 passing backend tests on Ubuntu and 266 frontend tests on Windows for the November 16 release. | [Release handoff](../handoff/CODEX-sentinel-hardening.md). These are named-release counts. |
+| Automated 1,123 backend and 271 frontend tests with GitHub Actions, plus a check of the live demo every six hours. | [Backend run](https://github.com/PHANI465/agentforge-sentinel/actions/runs/50387641278), [frontend run](https://github.com/PHANI465/agentforge-sentinel/actions/runs/50387641296) and [setup](../ci/README.md#frontend-and-demo-checks). Deployment is still manual, so say "CI", not "CI/CD". |
+| Diagnosed a test that failed only on GitHub by reproducing its timing locally, and traced it to the test helper instead of the app. | [CI notes](../ci/README.md#frontend-and-demo-checks). |
 
 ### Not yet claimable
 
 | Claim | What is missing |
 | --- | --- |
-| CI/CD with GitHub Actions | Actions is disabled, so the workflows have never run on GitHub |
 | Docker | The images have not been built |
-| Monitoring of the live site | The readiness endpoint and schedule are not deployed |
+| Production monitoring or alerting | There is only a check every 6 hours, with no metrics or on-call process |
 | LLM evaluation results | The live comparison needs your approval |
 | User feedback | The pilot has not run |
 

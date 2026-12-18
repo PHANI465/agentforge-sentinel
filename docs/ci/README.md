@@ -37,17 +37,23 @@ Third-party actions are pinned to full commit SHAs, resolved from their tags on 
 
 ## Frontend and demo checks
 
-Added December 18, 2026. GitHub Actions is disabled for this repository, so **neither workflow
-has run on GitHub yet**.
+Added December 18, 2026. The owner turned on GitHub Actions the same day. Only GitHub's own
+actions and `astral-sh/setup-uv` are allowed, workflow tokens are read-only and no secrets are stored.
 
-| Workflow | Runs | Tried locally on Windows |
+| Workflow | When it runs | First successful run |
 | --- | --- | --- |
-| `frontend.yml` | `npm ci`, type check, tests and production build, on the same triggers as the backend | All four passed, with 270 tests |
-| `demo-readiness.yml` | Every 6 hours, checks the public home page and `/readyz` | Passed against a ready stub, recovered from one 503, and failed when 503 persisted |
+| `backend.yml` | Pushes to `main` and `task/**`, pull requests | [1,123 passed, 1 allowed skip](https://github.com/PHANI465/agentforge-sentinel/actions/runs/50387641278), in about 9 minutes |
+| `frontend.yml` | The same | [271 passed](https://github.com/PHANI465/agentforge-sentinel/actions/runs/50387641296), with type check and build |
+| `demo-readiness.yml` | Every 6 hours | [Home page and `/readyz` passed](https://github.com/PHANI465/agentforge-sentinel/actions/runs/50384851610), started by hand |
 
-The readiness check never calls `/demo/session`, because that uses a limited guest start. The
-live site doesn't have `/readyz` until this branch is deployed and returns 404 today, so enable
-the schedule after the next release. Browser suites stay local because they need a full stack.
+**The first backend run failed.** [One test of 1,122 failed](https://github.com/PHANI465/agentforge-sentinel/actions/runs/50384858226) because a test helper counted a
+Linux process that had exited, but that Python had not collected yet, as still running. The
+application was right and the helper was wrong. Turning off Python's garbage collector reproduced
+the failure on local Ubuntu. The helper is fixed and has its own test.
+
+The readiness check never calls `/demo/session`, because that uses a limited guest start.
+Browser suites stay local because they need a full stack. GitHub warns that the pinned action
+versions target Node.js 20 and runs them on Node.js 24, so the pins need a routine update.
 
 ## Package verification
 
