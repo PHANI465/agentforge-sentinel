@@ -44,7 +44,7 @@ try {
     requests.push(request.url());
   });
   await page.goto(origin);
-  await page.getByRole('heading', {name:'Understand your financial documents'}).waitFor();
+  await page.getByRole('heading', {name:'Find the number that doesn’t match'}).waitFor();
   await page.screenshot({path:join(artifacts,'desktop.png'),fullPage:true});
   await page.getByRole('button', {name:'Try the sample'}).click();
   await page.getByText('Readable text on 2 of 2 pages.').waitFor();
@@ -217,7 +217,7 @@ try {
   assert.equal(await narrow.evaluate(()=>document.documentElement.scrollWidth),390);
   await page.getByRole('navigation',{name:'Site navigation'}).getByRole('link',{name:'Case overview'}).click();
   await page.getByRole('link',{name:'Back to Sentinel'}).click();
-  await page.getByRole('heading',{name:'Understand your financial documents'}).waitFor();
+  await page.getByRole('heading',{name:'Find the number that doesn’t match'}).waitFor();
   assert.deepEqual(errors,[]);
   assert.deepEqual(writes,[]);
   console.log('Passed sample and local PDF, image only and mixed PDF, inert text, bad header, size and password rejection, clear, GET-only traffic, keyboard, 390 px layouts, all 10 detailed steps, shared snapshots, cross-step record links and both replay views, two original Treasury PDFs, workbook metrics and Word review.');

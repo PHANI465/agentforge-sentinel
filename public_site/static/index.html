@@ -5,16 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; font-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="referrer" content="no-referrer">
-  <title>AgentForge Sentinel | Review financial documents</title>
-  <meta name="description" content="Review PDF, Excel and Word files in your browser. Check the evidence and follow a recorded fraud investigation.">
-  <meta property="og:title" content="AgentForge Sentinel | Review financial documents">
-  <meta property="og:description" content="Read a financial PDF with page references and explore a recorded fraud investigation.">
+  <title>AgentForge Sentinel | Find the number that doesn’t match</title>
+  <meta name="description" content="Compare invoices, orders, deliveries and statements in your browser. See the source behind each finding and follow a fraud case to a human decision.">
+  <meta property="og:title" content="AgentForge Sentinel | Find the number that doesn’t match">
+  <meta property="og:description" content="Compare financial documents in your browser, see the source behind each finding and follow a fraud case to a human decision.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://agentforge-sentinel.vercel.app/">
   <meta property="og:image" content="https://agentforge-sentinel.vercel.app/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="AgentForge Sentinel: review financial documents in your browser">
+  <meta property="og:image:alt" content="An invoice, purchase order and delivery note side by side, with the two mismatched numbers circled">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="https://agentforge-sentinel.vercel.app/">
   <link rel="icon" href="mark.svg" type="image/svg+xml">
@@ -25,26 +25,36 @@
   <a class="skip" href="#main">Skip to content</a>
   <header class="mast">
     <nav class="nav wrap" aria-label="Main navigation">
-      <a class="brand title-3" href="./" aria-current="page"><img src="mark.svg" width="24" height="24" alt="">AgentForge Sentinel</a>
-      <div class="nav-links title-4"><a href="#review">Review</a><a href="capabilities.html">What we check</a><a href="examples.html">Examples</a><a href="walkthrough.html">Case walkthrough</a><a href="https://agentforge-sentinel.vercel.app/iaf.html">Ask IAF</a></div>
+      <a class="brand title-3" href="./" aria-current="page"><img src="mark.svg" width="28" height="28" alt="">AgentForge Sentinel</a>
+      <div class="nav-links title-4"><a href="./#review">Review</a><a href="capabilities.html">What we check</a><a href="examples.html">Examples</a><a href="walkthrough.html">Case walkthrough</a><a href="iaf.html">Ask IAF</a><a class="nav-live" href="https://agentforge-sentinel.vercel.app/workbench">Live workbench</a></div>
     </nav>
   </header>
   <main id="main">
-    <section class="hero wrap">
-      <div class="hero-copy">
-        <h1 class="heading-1">Understand your financial documents</h1>
-        <p class="body-3">Reconcile a statement, check invoice math or compare an invoice with its order and delivery records. Open the source behind each finding. Your files stay in this browser.</p>
-        <a class="primary button-md" href="#review">Review a document <span aria-hidden="true">↘</span></a>
-        <p class="caption-2">Free to try. No account required.</p>
-      </div>
-      <article class="preview" aria-label="Sample explanation">
-        <div class="preview-top"><p class="title-4">Synthetic purchasing example</p></div>
-        <div class="preview-body">
-          <p class="heading-5">200 units billed. 150 delivered.</p>
-          <p class="body-3">The invoice also lists USD 120 per unit against an ordered price of USD 100.</p>
-          <a class="body-4" href="?sample=purchase#review">Try the invoice, order and delivery example</a>
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <h1 class="heading-1">Find the number that doesn’t match</h1>
+          <p class="lead-copy">Sentinel compares invoices, orders, deliveries and statements, then shows you the source behind every finding. Your files stay in this browser.</p>
+          <div class="hero-actions"><a class="canary button-md" href="?sample=purchase#review">Try this example</a><a class="on-dark button-md" href="#review">Review a document</a></div>
         </div>
-      </article>
+        <figure class="match" aria-labelledby="match-note">
+          <div class="sheets">
+          <section class="sheet sheet-invoice" aria-label="Invoice">
+            <h2 class="title-2">Invoice</h2><p class="body-6">INV-410</p>
+            <dl><div><dt>Quantity</dt><dd>200</dd></div><div><dt>Unit price</dt><dd><span class="marked">$120<svg class="pencil" viewBox="0 0 120 60" aria-hidden="true" focusable="false"><path pathLength="1" d="M86 9C58 1 17 7 9 27c-7 19 27 28 57 26 29-2 49-14 46-29C109 9 74 3 45 8"/></svg></span></dd></div></dl>
+          </section>
+          <section class="sheet sheet-order" aria-label="Purchase order">
+            <h2 class="title-2">Purchase order</h2><p class="body-6">PO-220</p>
+            <dl><div><dt>Quantity</dt><dd>200</dd></div><div><dt>Unit price</dt><dd>$100</dd></div></dl>
+          </section>
+          <section class="sheet sheet-delivery" aria-label="Delivery note">
+            <h2 class="title-2">Delivery note</h2><p class="body-6">DN-334</p>
+            <dl><div><dt>Quantity</dt><dd><span class="marked">150<svg class="pencil" viewBox="0 0 120 60" aria-hidden="true" focusable="false"><path pathLength="1" d="M86 9C58 1 17 7 9 27c-7 19 27 28 57 26 29-2 49-14 46-29C109 9 74 3 45 8"/></svg></span></dd></div><div><dt>Unit price</dt><dd><span class="none">Not listed</span></dd></div></dl>
+          </section>
+          </div>
+          <figcaption id="match-note">Billed for 200, but 150 arrived. Charged $120 each, but the order says $100.</figcaption>
+        </figure>
+      </div>
     </section>
 
     <section class="tool-band" id="review" aria-labelledby="review-title">
@@ -54,15 +64,17 @@
           <p id="file-help" class="body-3">Choose one file to review it, or up to 10 related files to compare them. Use text PDFs, XLSX or DOCX. Limits are 10 MB per file, 20 MB together and 40 pages per PDF.</p>
         </div>
         <div class="file-box">
-          <div class="file-actions">
-            <div class="picker"><label class="title-4" for="pdf-file">Your documents</label><input class="body-6" type="file" id="pdf-file" multiple accept=".pdf,.xlsx,.docx,application/pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.openxmlformats-officedocument.wordprocessingml.document" aria-describedby="file-help"></div>
-            <button class="primary button-md" id="analyze" type="button" disabled>Review this file</button>
-            <div class="picker"><label class="title-4" for="sample-choice">Sample document</label>
-              <select class="body-6" id="sample-choice"></select>
+          <div class="start-grid">
+            <div class="start-own">
+              <div class="picker"><label class="title-2" for="pdf-file">Your documents</label><input class="body-6" type="file" id="pdf-file" multiple accept=".pdf,.xlsx,.docx,application/pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.openxmlformats-officedocument.wordprocessingml.document" aria-describedby="file-help"></div>
+              <button class="primary button-md" id="analyze" type="button" disabled>Review this file</button>
             </div>
-            <button class="secondary button-md" id="sample" type="button">Try the sample</button>
-            <button class="quiet button-sm" id="clear" type="button" hidden>Clear</button>
+            <div class="start-sample">
+              <div class="picker"><label class="title-2" for="sample-choice">Sample document</label><select id="sample-choice"></select></div>
+              <button class="secondary button-md" id="sample" type="button">Try the sample</button>
+            </div>
           </div>
+          <button class="quiet button-sm" id="clear" type="button" hidden>Clear</button>
           <details class="review-settings" id="comparison-options" hidden>
             <summary class="title-3">Comparison settings</summary>
             <div class="file-actions">
@@ -81,81 +93,73 @@
       </div>
     </section>
 
-    <section class="wrap section" aria-labelledby="samples-title">
-      <h2 class="heading-2" id="samples-title">Examples to try</h2>
-      <p class="body-3 samples-intro">Use the <a href="examples.html">example library</a> to compare purchases and payments, or check the two original Treasury reports against the “This Month” column of Table 2 on PDF page 5.</p>
-      <ul class="highlights">
-        <li><h3 class="heading-6">January 2025 Treasury statement</h3><p class="body-3">Real federal budget report. Look for USD 513,294 million in receipts and USD 641,935 million in outlays.</p><p class="body-6"><a href="samples/treasury-jan-2025.pdf">Open sample PDF</a> · <a href="https://fiscal.treasury.gov/system/files/files/reports-statements/mts/mts0125.pdf">Treasury original</a></p></li>
-        <li><h3 class="heading-6">May 2025 Treasury statement</h3><p class="body-3">Real federal budget report. Look for USD 371,229 million in receipts and USD 687,233 million in outlays.</p><p class="body-6"><a href="samples/treasury-may-2025.pdf">Open sample PDF</a> · <a href="https://fiscal.treasury.gov/system/files/files/reports-statements/mts/mts0525.pdf">Treasury original</a></p></li>
-        <li><h3 class="heading-6">Synthetic bank statement</h3><p class="body-3">A fictional statement with a closing balance of USD 1,554.90 on page 2. Use it to see how evidence links back to the document.</p><p class="body-6"><a href="sample-statement.pdf">Open sample PDF</a></p></li>
-      </ul>
-    </section>
-    <section class="wrap section" id="how" aria-labelledby="how-title">
-      <h2 class="heading-2" id="how-title">From file to evidence</h2>
-      <ol class="steps">
-        <li class="step"><h3 class="heading-6">Choose a document</h3><p class="body-3">Choose a text PDF, a workbook, or a Word document. For a scanned PDF, start with a searchable copy.</p></li>
-        <li class="step"><h3 class="heading-6">Read the findings</h3><p class="body-3">See balance differences, mismatched prices or quantities, and the checks that need more evidence. <a href="capabilities.html">See what each check needs.</a></p></li>
-        <li class="step"><h3 class="heading-6">Check the source</h3><p class="body-3">Review the source page or worksheet and check which values were available.</p></li>
+    <section class="wrap section" aria-labelledby="case-title">
+      <div class="section-head">
+        <h2 class="heading-2" id="case-title">Nothing happens until a person approves it</h2>
+        <p class="body-3">Sentinel also has a workbench for fraud analysts. This is how one synthetic case moves through it.</p>
+      </div>
+      <ol class="case-steps body-3">
+        <li><strong>Score the debit</strong><span>A $2,450 debit and two recent debits push the rule score past the alert cutoff.</span></li>
+        <li><strong>Check the evidence</strong><span>Investigators review the amount and activity. The server checks their claims.</span></li>
+        <li class="approval-step"><strong>Wait for approval</strong><span>The analyst’s decision controls whether the exact proposal can run.</span></li>
+        <li><strong>Execute and audit</strong><span>One simulated hold is recorded. A retry returns that same action.</span></li>
       </ol>
-      <figure class="worked-example" aria-labelledby="invoice-example">
-        <figcaption id="invoice-example" class="heading-6">Example from a synthetic invoice</figcaption>
-        <dl class="example-values">
-          <div><dt class="title-4">Printed quantity and price</dt><dd class="heading-5">4 × $120</dd></div>
-          <div><dt class="title-4">Calculated line total</dt><dd class="heading-5">$480</dd></div>
-          <div><dt class="title-4">Printed line total</dt><dd class="heading-5">$680</dd></div>
-        </dl>
-        <p class="body-3">Sentinel shows the $200 difference and the page where the numbers appear.</p>
-      </figure>
-      <p class="statement heading-3" id="statement">See where each finding comes from.<br>Decide what needs a closer look.</p>
+      <div class="section-actions"><a class="primary button-md" href="https://agentforge-sentinel.vercel.app/workbench">Start a live demo case</a><a class="secondary button-md" href="walkthrough.html">Walk through the recorded case</a></div>
     </section>
 
-    <section class="case-band">
-      <div class="wrap section case-grid">
-        <div>
-          <h2 class="heading-2">How Sentinel investigates fraud</h2>
-          <p class="body-3">Sentinel is a research workbench for fraud analysts. The public walkthrough follows a synthetic case recorded from the local app.</p>
-          <a class="primary button-md" href="https://agentforge-sentinel.vercel.app/workbench">Start a live demo case <span aria-hidden="true">↗</span></a>
-          <a class="secondary button-md" href="walkthrough.html">Walk through the recorded case <span aria-hidden="true">↗</span></a>
+    <section class="results-band" aria-labelledby="measured-title">
+      <div class="wrap section">
+        <div class="section-head">
+          <h2 class="heading-2" id="measured-title">How well it ranks fraud</h2>
+          <p class="body-3">Every model was tested on a later time period than it was trained on. The measure is average precision: 1 would mean every fraud case ranked first.</p>
         </div>
-        <figure class="case-flow" aria-labelledby="case-flow-title">
-          <figcaption id="case-flow-title" class="title-2">From alert to audit</figcaption>
-          <ol class="case-steps body-3">
-            <li><strong>Score the debit</strong><span>A $2,450 debit and two recent debits push the rule score past the alert cutoff.</span></li>
-            <li><strong>Check the evidence</strong><span>Investigators review the amount and activity. The server checks their claims.</span></li>
-            <li class="approval-step"><strong>Wait for approval</strong><span>The analyst’s decision controls whether the exact proposal can run.</span></li>
-            <li><strong>Execute and audit</strong><span>One simulated hold is recorded. A retry returns that same action.</span></li>
-          </ol>
-          <p class="body-6"><a href="walkthrough-details.html">Follow all 10 steps with recorded evidence</a></p>
-        </figure>
+        <div class="measured">
+          <figure aria-labelledby="synthetic-title">
+            <figcaption id="synthetic-title"><strong class="heading-6">Synthetic transactions</strong><span class="body-6">109 fraud cases in 18,597 transactions</span></figcaption>
+            <dl class="bars"><div class="lead"><dt>Sentinel’s model</dt><dd><svg viewBox="0 0 1000 10" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect class="track" width="1000" height="10"/><rect class="fill" width="817" height="10"/></svg><span>0.817</span></dd></div><div><dt>Logistic regression</dt><dd><svg viewBox="0 0 1000 10" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect class="track" width="1000" height="10"/><rect class="fill" width="622" height="10"/></svg><span>0.622</span></dd></div><div><dt>Simple rule</dt><dd><svg viewBox="0 0 1000 10" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect class="track" width="1000" height="10"/><rect class="fill" width="455" height="10"/></svg><span>0.455</span></dd></div></dl>
+            <p class="body-6">The fraud patterns were designed to be learnable, so this is not a forecast for a real bank. <a href="https://github.com/PHANI465/agentforge-sentinel/blob/main/docs/ml/p1-error-analysis.md">See where it fails</a></p>
+          </figure>
+          <figure aria-labelledby="real-title">
+            <figcaption id="real-title"><strong class="heading-6">Real, anonymized card transactions</strong><span class="body-6">74 fraud cases in 56,746 transactions</span></figcaption>
+            <dl class="bars"><div class="lead"><dt>Gradient boosting</dt><dd><svg viewBox="0 0 1000 10" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect class="track" width="1000" height="10"/><rect class="fill" width="794" height="10"/></svg><span>0.794</span></dd></div><div><dt>Logistic regression</dt><dd><svg viewBox="0 0 1000 10" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect class="track" width="1000" height="10"/><rect class="fill" width="744" height="10"/></svg><span>0.744</span></dd></div><div><dt>Simple rule</dt><dd><svg viewBox="0 0 1000 10" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect class="track" width="1000" height="10"/><rect class="fill" width="48" height="10"/></svg><span>0.048</span></dd></div></dl>
+            <p class="body-6">The lead over logistic regression is small enough to be chance. This separate test covers two days and isn’t used in the app. <a href="https://github.com/PHANI465/agentforge-sentinel/blob/main/docs/ml/ulb-benchmark.md">Read the benchmark</a></p>
+          </figure>
+        </div>
       </div>
     </section>
 
-    <section class="wrap section" aria-labelledby="built-title">
-      <h2 id="built-title" class="heading-2">What makes Sentinel useful</h2>
-      <ul class="highlights">
-        <li><h3 class="heading-6">Private document review</h3><p class="body-3">Files are read in the browser. You can inspect an invoice or workbook without sending it to a model or server.</p></li>
-        <li><h3 class="heading-6">Findings you can verify</h3><p class="body-3">The PDF checks distinguish incorrect math, payments close to a stated approval limit and a request to change bank details. Findings point back to the page that triggered them.</p></li>
-        <li><h3 class="heading-6">Training data you can reproduce</h3><p class="body-3">We generated 82,819 transactions and used separate time periods to train, tune and test the model. <a href="dataset.html">See what went into the dataset.</a></p></li>
-        <li><h3 class="heading-6">Approval before any action</h3><p class="body-3">The recorded case shows when the app opened a case, checked evidence, required approval and executed one simulated action. Repeating the request returns the same action.</p></li>
+    <section class="wrap section" aria-labelledby="samples-title">
+      <div class="section-head">
+        <h2 class="heading-2" id="samples-title">Examples to try</h2>
+        <p class="body-3">Check the two original Treasury reports against the “This Month” column of Table 2 on PDF page 5, or open the <a href="examples.html">full example library</a>.</p>
+      </div>
+      <ul class="sample-rows">
+        <li><h3 class="heading-6"><a href="?sample=purchase#review">Invoice, order and delivery</a></h3><p class="body-3">Synthetic. Find a $20 price difference and 50 missing units.</p><p class="body-6"><a href="examples.html#purchase">See the files</a></p></li>
+        <li><h3 class="heading-6"><a href="?sample=january#review">January 2025 Treasury statement</a></h3><p class="body-3">Official. Look for USD 513,294 million in receipts and USD 641,935 million in outlays.</p><p class="body-6"><a href="samples/treasury-jan-2025.pdf">Open sample PDF</a><a href="https://fiscal.treasury.gov/system/files/files/reports-statements/mts/mts0125.pdf">Treasury original</a></p></li>
+        <li><h3 class="heading-6"><a href="?sample=may#review">May 2025 Treasury statement</a></h3><p class="body-3">Official. Look for USD 371,229 million in receipts and USD 687,233 million in outlays.</p><p class="body-6"><a href="samples/treasury-may-2025.pdf">Open sample PDF</a><a href="https://fiscal.treasury.gov/system/files/files/reports-statements/mts/mts0525.pdf">Treasury original</a></p></li>
+        <li><h3 class="heading-6"><a href="?sample=statement#review">Bank statement</a></h3><p class="body-3">Synthetic. Find the closing balance of USD 1,554.90 and its source on page 2.</p><p class="body-6"><a href="sample-statement.pdf">Open sample PDF</a></p></li>
       </ul>
     </section>
-    <section class="iaf-band">
-      <div class="wrap section case-grid">
-        <div><h2 class="heading-2">Meet IAF</h2><p class="body-3">I am Antifraud. Ask how Sentinel works, where its evidence comes from, or who built it.</p><a class="primary button-md" href="https://agentforge-sentinel.vercel.app/iaf.html">Ask IAF</a></div>
-        <ul class="iaf-topics body-3"><li>Why does Sentinel show the source page?</li><li>What happens before a simulated hold?</li><li>What data did PHANI465 use to build the project?</li></ul>
-      </div>
-    </section>
+
     <section class="wrap section faq" aria-labelledby="faq-title">
-      <h2 class="heading-2" id="faq-title">Before you start</h2>
+      <div class="section-head">
+        <h2 class="heading-2" id="faq-title">Before you start</h2>
+        <p class="body-3">Have another question? IAF, the project assistant, answers from Sentinel’s public library.</p>
+        <a class="secondary button-md" href="iaf.html">Ask IAF</a>
+      </div>
+      <div class="faq-list">
       <details><summary class="title-2">Where does my file go?</summary><p class="body-3">The file and its extracted text stay in the browser tab. Clear the result or close the tab to remove it from the page.</p></details>
       <details><summary class="title-2">What files work here?</summary><p class="body-3">Use a text PDF, XLSX, or DOCX up to 10 MB. PDFs are limited to 40 pages. Save legacy DOC files as DOCX. Image-only PDFs need a searchable copy.</p></details>
       <details><summary class="title-2">What do the findings mean?</summary><p class="body-3">Each result describes a calculation or comparison. Open its evidence to see the source values. Check inconclusive results for missing evidence and confirm payment changes with an independently trusted contact.</p></details>
       <details><summary class="title-2">Does this use ChatGPT or Claude?</summary><p class="body-3">Document review uses local rules and the recorded case uses deterministic roles. IAF uses a curated project library. A server-side OpenAI key enables optional model-assisted selection for IAF.</p></details>
-      <details><summary class="title-2">What data trained the model?</summary><p class="body-3">Sentinel's bundled model was trained on generated transactions with synthetic account histories and known labels. The sample PDF and public case are also synthetic. The ULB and Worldline dataset was acquired separately for research.</p><p class="body-3"><a href="data/sentinel-p1-synthetic.zip" download>Download the synthetic training dataset (6.4 MiB ZIP)</a> · <a href="dataset.html">Dataset contents and verification</a></p></details>
+      <details><summary class="title-2">What data trained the model?</summary><p class="body-3">Sentinel's bundled model was trained on generated transactions with synthetic account histories and known labels. The sample PDF and public case are also synthetic. A separate benchmark used real, anonymized transactions from ULB and Worldline.</p><p class="body-3"><a href="data/sentinel-p1-synthetic.zip" download>Download the synthetic training dataset (6.4 MiB ZIP)</a> · <a href="dataset.html">Dataset contents and verification</a></p></details>
       <details><summary class="title-2">Can I run the full workbench here?</summary><p class="body-3">Yes. <a href="https://agentforge-sentinel.vercel.app/workbench">Open the live workbench</a> to investigate and approve a simulated action on a temporary synthetic case. The PDF explainer runs in your browser. The local app also supports CSV and XLSX.</p></details>
-      <a class="primary button-md" href="#review">Review a document <span aria-hidden="true">↗</span></a>
+      </div>
     </section>
   </main>
-  <footer class="wrap footer body-6"><span>AgentForge Sentinel · Research project by PHANI465</span><a href="privacy.html">Privacy and use</a></footer>
+  <footer class="site-footer"><div class="wrap footer body-6">
+    <p>AgentForge Sentinel is a research project by Phaneendra Gavara. Cases are synthetic and actions are simulated.</p>
+    <div class="footer-links"><a href="https://github.com/PHANI465/agentforge-sentinel">Source code</a><a href="dataset.html">Training data</a><a href="privacy.html">Privacy and use</a></div>
+  </div></footer>
 </body>
 </html>

@@ -10,6 +10,8 @@ Case data is synthetic and every action is simulated.
 [Open the live workbench](https://agentforge-sentinel.vercel.app/workbench) ·
 [Documentation guide](docs/README.md)
 
+![The Sentinel home page. An invoice, purchase order and delivery note sit side by side, with the $120 price and the 150 units delivered circled in red.](docs/assets/home.png)
+
 ## Results
 
 | What was measured | Result | Compared with | Source |

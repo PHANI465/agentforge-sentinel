@@ -23,10 +23,14 @@ if (capabilityCards) {
   for (const [id, [title, status, required, limit]] of Object.entries(catalog)) {
     const card = node('article');
     card.id = id;
-    card.append(node('h2', 'heading-6', title), node('p', 'outcome body-6', status),
-      node('p', 'body-3', required), node('p', 'body-3', limit));
+    card.dataset.status = status.toLowerCase();
+    const name = node('div', 'guide-name');
+    const detail = node('div', 'guide-detail');
+    name.append(node('h2', 'heading-6', title), node('p', 'outcome body-6', status));
+    detail.append(node('p', 'body-3', required), node('p', 'body-3', limit));
     const related = examples.find(([, , checks]) => checks.includes(id));
-    if (related) card.append(link('See an example', 'examples.html#' + related[0], 'sample-links body-6'));
+    if (related) detail.append(link('See an example', 'examples.html#' + related[0], 'sample-links body-6'));
+    card.append(name, detail);
     capabilityCards.append(card);
   }
 }
@@ -36,12 +40,15 @@ if (exampleCards) {
     const control = controlKeys[key] ?? key + 'control';
     const card = node('article');
     card.id = key;
-    card.append(node('h2', 'heading-6', samples[key].title),
-      node('p', 'body-6', 'Synthetic · ' + difficulty + ' · ' + samples[key].files.length + ' file(s)'));
+    const name = node('div', 'guide-name');
+    const detail = node('div', 'guide-detail');
+    name.append(node('h2', 'heading-6', samples[key].title),
+      node('p', 'body-6', difficulty + ', ' + samples[key].files.length +
+        (samples[key].files.length === 1 ? ' synthetic file' : ' synthetic files')));
     const links = node('div', 'sample-links body-6');
     links.append(link('Open review', './?sample=' + key + '#review', 'primary button-sm'),
       link('Open companion example', './?sample=' + control + '#review'));
-    card.append(links);
+    detail.append(links);
     const downloads = node('details');
     downloads.append(node('summary', 'title-4', 'Download files and see checks'));
     const files = node('ul', 'body-6');
@@ -62,7 +69,8 @@ if (exampleCards) {
     }
     const answer = node('details');
     answer.append(node('summary', 'title-4', 'Expected result'), node('p', 'body-3', expected));
-    card.append(downloads, answer);
+    detail.append(answer, downloads);
+    card.append(name, detail);
     exampleCards.append(card);
   }
   // The gallery metadata is public and never enters the document parser.
