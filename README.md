@@ -14,7 +14,7 @@ Case data is synthetic and every action is simulated.
 
 | What was measured | Result | Compared with | Source |
 | --- | --- | --- | --- |
-| Fraud ranking on a later time period (average precision, 18,597 **synthetic** transactions, 109 fraud) | **0.817** (95% interval 0.697 to 0.914) | Rule 0.455, best logistic regression 0.622 | [Model card](docs/ml/model-card.md#results-frozen-test-days-116150-18597-rows-109-fraud-synthetic-truth) |
+| Fraud ranking on a later time period (average precision, 18,597 **synthetic** transactions, 109 fraud) | **0.817** (95% interval 0.697 to 0.914) | Rule 0.455, best logistic regression 0.622 | [Model card](docs/ml/model-card.md#results-frozen-test-days-116150-18597-rows-109-fraud-synthetic-truth), [where it fails](docs/ml/p1-error-analysis.md) |
 | Fraud caught at 15 alerts a day, same test period | **101 of 109**, with 409 false alarms | Rule 84 of 109, with 426 false alarms | [p1 test report](evals/ml/p1/report.md) |
 | Fraud ranking on **real**, anonymized card transactions (average precision, later time period, 74 fraud in 56,746) | **0.794** (95% interval 0.670 to 0.893) | Logistic regression 0.744, best simple rule 0.048. The lead over logistic regression is within noise. | [ULB benchmark](docs/ml/ulb-benchmark.md) |
 | Backend tests, November 16 release (Ubuntu) | **1,108 passed**, 1 allowed skip | | [Release handoff](docs/handoff/CODEX-sentinel-hardening.md#final-verification) |
