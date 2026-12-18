@@ -1,7 +1,7 @@
 # Presenting Sentinel in a resume, LinkedIn and a personal assistant
 
 Prepared November 15, 2026 from reviewed project source `d583118` and its linked release
-evidence. Edit wording to match what you personally understand and can demonstrate.
+evidence. Role bullets were added on December 18, 2026. Edit wording to match what you personally understand and can demonstrate.
 This file does not assert employment, customer results, degrees or certifications.
 
 ## One-sentence explanation
@@ -27,12 +27,55 @@ Python, FastAPI, PostgreSQL, React, TypeScript, scikit-learn, Vercel
 - Validated supported document scenarios using 24 labeled synthetic files and file-to-browser
   tests; exercised authorization, recovery and approval boundaries on Windows and Ubuntu.
 
-Choose three bullets for a one-page resume. For a **backend role**, lead with database
-consistency, scoped authorization and recovery. For an **ML role**, lead with label
-availability, chronological splits, artifact provenance and honest evaluation. For a
-**frontend role**, emphasize typed contracts, stale-response suppression, local extraction,
-accessible source views and real-file browser tests. For an **AI engineering role**, lead
-with bounded tools, typed claims, traceability and the human approval boundary.
+Choose three bullets for a one-page resume, using the section for the role below.
+
+## Bullets by role
+
+Added December 18, 2026. Keep the words "synthetic", "simulated" and "anonymized". Use a
+bullet only if you can explain how it works. If asked, say the project was built with AI
+coding assistants that you directed and reviewed.
+
+### AI or LLM engineer
+
+| Bullet | Source and scope |
+| --- | --- |
+| Built a three-role investigation workflow (analyst, investigator, reviewer) where server code checks claims against stored evidence and only a person can approve a simulated action. | [Workflow decision](../decisions/0007-three-role-workflow.md). The public demo uses rule-based roles. |
+| Built an evaluation harness with a fixed call budget, partly blinded review sheets and separate tooling and quality results; verified it on 15 synthetic cases with two rule-based versions and no errors. | [Evaluation page](../evals/agents/results-2026-12-18.md). No LLM has been evaluated. Say so if asked. |
+| Kept model output away from permissions: server code controls tools, approvals and session access. | [Contracts](../decisions/0001-domain-contracts.md). Tested with injected faults, not with a live attack. |
+
+### ML engineer or MLOps
+
+| Bullet | Source and scope |
+| --- | --- |
+| Benchmarked seven fraud-ranking approaches on 284,807 real, anonymized card transactions, with the protocol committed before a single scoring of the later test period; the selected model reached 0.794 average precision. | [ULB benchmark](../ml/ulb-benchmark.md). Two days of public data. Logistic regression reached 0.744 and the gap is within noise. |
+| Packaged a versioned scikit-learn model that loads only when its hash, feature version and library version match, with a read-only command that reproduces the frozen evaluation. | [Model card](../ml/model-card.md). Trained on synthetic data. |
+| Diagnosed why a health check stayed green while the public demo was down, and added a readiness check for the database and request limiter. | [Hosting guide](../../hosting/vercel/README.md). Tested locally. Use it after the new version is deployed. |
+
+### Data scientist
+
+| Bullet | Source and scope |
+| --- | --- |
+| Selected a fraud model on time-ordered synthetic data, reaching 0.817 average precision against 0.455 for the rule baseline on 18,597 later transactions. | [Model card](../ml/model-card.md). 95% interval 0.697 to 0.914, with 109 fraud cases. |
+| Found through error analysis that one currency made up 22% of synthetic transactions but 44% of false alarms, and that the alert budget capped precision at 21.4%. | [Error analysis](../ml/p1-error-analysis.md). The cause is a hypothesis, not yet tested. |
+| Turned calibrated fraud scores into a review policy using assumed costs, catching 57 of 74 fraud cases with 18 false alarms on real, anonymized transactions. | [ULB benchmark](../ml/ulb-benchmark.md#choosing-who-to-review). The costs are assumptions. |
+
+### AI software engineer
+
+| Bullet | Source and scope |
+| --- | --- |
+| Built a fraud investigation workbench with FastAPI, PostgreSQL, React and TypeScript, with human approval and simulated actions that run once even when retried. | [Storage and API decision](../decisions/0002-thin-path-storage-and-api.md). Synthetic data. |
+| Fixed a Linux process race that could leave a parser running untracked, and proved the fix with a test that forces the exact failing order. | [Case study](../case-studies/recovery-race.md). Local worker. |
+| Reached 1,108 passing backend tests on Ubuntu and 266 frontend tests on Windows for the November 16 release. | [Release handoff](../handoff/CODEX-sentinel-hardening.md). These are named-release counts. |
+
+### Not yet claimable
+
+| Claim | What is missing |
+| --- | --- |
+| CI/CD with GitHub Actions | Actions is disabled, so the workflows have never run on GitHub |
+| Docker | The images have not been built |
+| Monitoring of the live site | The readiness endpoint and schedule are not deployed |
+| LLM evaluation results | The live comparison needs your approval |
+| User feedback | The pilot has not run |
 
 Optional test-count wording, if useful: "The AN01-M1 integration recorded 1,099 Windows
 and 1,103 Ubuntu backend test passes, with one explicitly allowed live-provider skip."
@@ -91,7 +134,7 @@ This is more convincing than listing every framework.
 | --- | --- |
 | "Detects fraud with 99% accuracy" | "Flags specified discrepancies; the ML baseline has documented synthetic evaluation." |
 | "Prevents financial losses" | "Demonstrates a human-controlled investigation and simulated action workflow." |
-| "Trained on real banking data" | "p1 uses a reproducible synthetic transaction dataset; acquired public data was separate." |
+| "Trained on real banking data" | "p1 uses a reproducible synthetic transaction dataset. A separate benchmark used public, anonymized card transactions." |
 | "Secure/compliant/production-ready" | "Implements scoped authorization, approval and recovery controls; the security review lists open gaps." |
 | "Scales to millions of users" | "Uses a hosted demo; capacity remains to be measured under an agreed workload." |
 | "Fully autonomous fraud agent" | "Bounded investigation with server-enforced human approval." |
