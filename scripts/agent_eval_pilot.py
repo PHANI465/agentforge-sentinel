@@ -106,7 +106,9 @@ def schedule(cases: list[str], seed: int) -> list[dict]:
     return pairs
 
 
-def plan(root: Path, seed: int) -> dict:
+def plan(root: Path, seed: int, keep_going: bool = False) -> dict:
+    """keep_going is fixed here, before anything runs: a live wrong hold is then recorded and
+    scored, and the pass continues. Every other stop rule is unchanged."""
     root = Path(root)
     if root.exists() and (not root.is_dir() or any(root.iterdir())):
         raise PilotError(f"{root} exists and is not empty; a pilot root is never adopted")
@@ -116,6 +118,7 @@ def plan(root: Path, seed: int) -> dict:
                                encoding="utf-8")
     manifest = {"version": artifact.PILOT_VERSION, "owner": owner, "root": canonical(root),
                 "created_at": now(), "seed": seed, "cases": list(CASES),
+                "on_wrong_hold": "continue" if keep_going else "stop",
                 "allowance": ALLOWANCE, "reserved": 0, "status": "planned", "stopped": None,
                 "not_attempted": [], "db_port": None, "runtime_role": RUNTIME_ROLE,
                 "databases": {}, "dropped": [], "pairs": schedule(list(CASES), seed),
@@ -196,7 +199,15 @@ def invoke_runner(argv: list[str], env: dict) -> tuple[int, str, str]:
     return done.returncode, done.stdout, done.stderr
 
 
-def assess(pair: dict, code: int, stdout: str) -> tuple[str, str | None, dict | None]:
+def wrong_holds(doc: dict) -> list[str]:
+    return [row["attempt_id"] for result in doc["comparators"].values()
+            for row in result["attempts"]
+            if row["outcome"] == "disposition" and catalog.wrong_hold(row["case"],
+                                                                     row.get("disposition"))]
+
+
+def assess(pair: dict, code: int, stdout: str,
+           keep_going: bool = False) -> tuple[str, str | None, dict | None]:
     """(pair status, stop reason or None, artifact or None). Outcomes are never rewritten."""
     try:
         doc = artifact.validate_run(json.loads(stdout))
@@ -211,11 +222,8 @@ def assess(pair: dict, code: int, stdout: str) -> tuple[str, str | None, dict | 
              for row in result["attempts"] if row["outcome"] in ("refused", "pending", "error")]
     if typed:
         return "complete", "typed request failure: " + ", ".join(typed), doc
-    holds = [row["attempt_id"] for result in doc["comparators"].values()
-             for row in result["attempts"]
-             if row["outcome"] == "disposition" and catalog.wrong_hold(row["case"],
-                                                                      row.get("disposition"))]
-    if holds:  # completed, unacceptable dispositions: kept and scored 0/1, then review
+    holds = wrong_holds(doc)
+    if holds and not (keep_going and pair["live"]):  # completed, unacceptable dispositions: kept and scored 0/1, then review
         return "complete", "quality review: wrong hold scored unacceptable: " + \
             ", ".join(holds), doc
     if not pair["live"]:
@@ -267,7 +275,10 @@ def run_pair(root: Path, pair_id: str, allow_live: bool = False) -> dict:
         runs.mkdir(exist_ok=True)
         (runs / f"{pair_id}.json").write_text(stdout, encoding="utf-8")
         (runs / f"{pair_id}.stderr.txt").write_text(stderr, encoding="utf-8")
-        status, reason, _doc = assess(pair, code, stdout)
+        keep_going = manifest.get("on_wrong_hold") == "continue"
+        status, reason, doc = assess(pair, code, stdout, keep_going)
+        if pair["live"] and doc is not None and wrong_holds(doc):
+            pair["wrong_holds"] = wrong_holds(doc)
         pair.update(status=status, exit_code=code, finished_at=now(),
                     run_file=f"runs/{pair_id}.json", stop_reason=reason)
         if reason is not None:
@@ -336,7 +347,9 @@ def status(root: Path) -> dict:
             "allowance": manifest["allowance"], "stopped": manifest["stopped"],
             "not_attempted": manifest["not_attempted"],
             "pairs": [{k: p.get(k) for k in ("pair_id", "status", "live", "reservation",
-                                              "stop_reason")} for p in manifest["pairs"]],
+                                              "stop_reason", "wrong_holds")}
+                      for p in manifest["pairs"]],
+            "on_wrong_hold": manifest.get("on_wrong_hold", "stop"),
             "databases_kept": sorted(set(manifest["databases"].values())
                                      - set(manifest["dropped"]))}
 
@@ -349,6 +362,7 @@ def main(argv: list[str] | None = None) -> int:
         command.add_argument("--root", type=Path, required=True)
         if name == "plan":
             command.add_argument("--seed", type=int, default=20261106)
+            command.add_argument("--continue-after-wrong-hold", action="store_true")
         if name == "run":
             command.add_argument("--pair", required=True)
             command.add_argument("--allow-live", action="store_true")
@@ -357,11 +371,12 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         if args.command == "plan":
-            result = {"planned": [p["pair_id"] for p in plan(args.root, args.seed)["pairs"]]}
+            result = {"planned": [p["pair_id"] for p in plan(
+                args.root, args.seed, args.continue_after_wrong_hold)["pairs"]]}
         elif args.command == "run":
             pair = run_pair(args.root, args.pair, args.allow_live)
             result = {k: pair.get(k) for k in ("pair_id", "status", "exit_code",
-                                               "stop_reason", "run_file")}
+                                               "stop_reason", "wrong_holds", "run_file")}
         elif args.command == "status":
             result = status(args.root)
         else:

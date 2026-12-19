@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -79,11 +80,19 @@ class DeterministicInvestigator:
             rationale="Rule score reached the threshold without a dominant signal.")
 
 
+# The first live run (docs/evals/agents/live-run-1-2026-12-18.md) judged the model against a
+# hold policy its instructions never stated. Only the hold condition is given: which reason
+# applies, and why, is still the model's work.
+HOLD_POLICY = (
+    "Hold policy: recommend simulated_hold only when large_amount_rule_hit is true and "
+    "transaction_count_1h is 2 or more. In every other case recommend escalate. "
+)
 CLAUDE_SYSTEM_PROMPT = (
     "You are a fraud-investigation assistant for a synthetic training system. You receive "
     "typed facts about one synthetic transaction. Recommend exactly one option: "
     "simulated_hold (pause funds pending review) or escalate (send to a senior analyst), "
     "with one reason_code, and a short factual rationale citing only the given facts. "
+    + HOLD_POLICY +
     "You cannot take actions; a human decides. Reply with the JSON object only."
 )
 # Provider routing/credential controls removed from the child environment (review R1): every
@@ -127,11 +136,12 @@ class ClaudeCliInvestigator:
         self.timeout_seconds = timeout_seconds
         self.runner = runner
         self.schema = InvestigationFinding.model_json_schema()
-        self.config = artifact("claude-cli-investigator", "c1", {
+        self.config = artifact("claude-cli-investigator", "c2", {
             "kind": "claude-cli", "model": model, "system_prompt": CLAUDE_SYSTEM_PROMPT,
             "output_schema": self.schema, "tools": [],
         })
         self.principal_id = _principal(self.config)
+        self.observed_models: list[str] = []  # reported by the CLI; for evaluation records
 
     def command(self, executable: str) -> list[str]:
         return [executable, "-p", "--output-format", "json", "--model", self.model,
@@ -160,6 +170,7 @@ class ClaudeCliInvestigator:
             raise InvestigatorError("timeout") from None
         except OSError:
             raise InvestigatorError("provider_unavailable") from None
+        self.observed_models += reported_models(completed.stdout)
         # Output is never logged: it is untrusted and may echo account details.
         if completed.returncode != 0:
             raise InvestigatorError("provider_unavailable")
@@ -178,6 +189,17 @@ class ClaudeCliInvestigator:
         if not isinstance(profile, dict) or any(
                 profile.get(key) != value for key, value in SUBSCRIPTION_PROFILE.items()):
             raise InvestigatorError("provider_unavailable")
+
+
+def reported_models(stdout: str) -> list[str]:
+    """Model ids the CLI envelope says it used. Only id-shaped keys are kept, never other text;
+    one invocation can report more than one model."""
+    try:
+        usage = json.loads(stdout).get("modelUsage")
+    except (ValueError, AttributeError):
+        return []
+    return sorted(name for name in usage if re.fullmatch(r"claude-[a-z0-9.\-]{1,60}(\[1m\])?", name)
+                  ) if isinstance(usage, dict) else []
 
 
 def parse_claude_result(stdout: str) -> InvestigationFinding:

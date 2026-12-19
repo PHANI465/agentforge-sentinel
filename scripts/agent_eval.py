@@ -301,6 +301,7 @@ def attempt(provisioner, runtime_url: str, investigator, case_id: str) -> dict:
     except Exception as error:  # outside the typed paths: counted, never dropped or re-run
         row["outcome"], row["code"] = "error", safe_code(error)
     returned = time.monotonic()
+    row["observed_models"] = observed_models(investigator)
     row["request_latency_s"] = round(returned - started, 3)
     row["ended_at"] = datetime.now(timezone.utc).isoformat()
     # Exact protocol-v1 workflow elapsed is not observable here (accepted P4 plan, R44).
@@ -323,6 +324,13 @@ def attempt(provisioner, runtime_url: str, investigator, case_id: str) -> dict:
     except Exception as error:
         row["telemetry"] = {"status": "unavailable", "error": safe_code(error)}
     return row
+
+
+def observed_models(investigator) -> list[str]:
+    """Model ids the live CLI reported so far in this comparator run. Empty means none was
+    reported (a deterministic comparator, or an unknown version), never a guess."""
+    parts = (getattr(investigator, "adapters", None) or {"only": investigator}).values()
+    return sorted({model for part in parts for model in getattr(part, "observed_models", [])})
 
 
 def reservation(name: str, row: dict) -> dict:

@@ -30,6 +30,8 @@ OUTPUT_MODELS = {"evidence_analyst": AnalystOutput, "investigator": Investigator
                  "reviewer": ReviewerOutput}
 VERSIONS = {"evidence_analyst": ("analyst", "a1"), "investigator": ("investigator", "i2"),
             "reviewer": ("reviewer", "r1")}
+# The live investigator prompt states the hold policy; the deterministic role is unchanged.
+LIVE_VERSIONS = {**VERSIONS, "investigator": ("investigator", "i3")}
 NOT_APPLICABLE = Usage(measured=False, source="not_applicable")
 UNKNOWN = Usage(measured=False, source="unknown")
 
@@ -128,7 +130,8 @@ ROLE_PROMPTS = {
     "investigator": (
         "You are the investigator for a synthetic fraud-investigation exercise. Choose exactly "
         "one operation (simulated_hold or escalate) and one reason_code, supported by claims "
-        "that cite only the given citations and values. You cannot act; a human decides. "
+        "that cite only the given citations and values. " + investigators.HOLD_POLICY +
+        "You cannot act; a human decides. "
         "Reply with the JSON object only."),
     "reviewer": (
         "You are the reviewer for a synthetic fraud-investigation exercise. Given the "
@@ -146,7 +149,7 @@ class ClaudeCliRoleAdapter:
     def __init__(self, role: str, model: str = "sonnet", timeout_seconds: int = 45,
                  executable: str | None = None,
                  runner: Callable[..., subprocess.CompletedProcess] = subprocess.run):
-        short, version = VERSIONS[role]
+        short, version = LIVE_VERSIONS[role]
         self.role, self.model, self.executable, self.runner = role, model, executable, runner
         self.timeout_seconds = timeout_seconds
         self.schema = TypeAdapter(OUTPUT_MODELS[role]).json_schema()
@@ -154,6 +157,7 @@ class ClaudeCliRoleAdapter:
             "kind": "claude-cli", "role": role, "model": model,
             "system_prompt": ROLE_PROMPTS[role], "output_schema": self.schema, "tools": []})
         self.principal_id = principal(self.config)
+        self.observed_models: list[str] = []  # reported by the CLI; for evaluation records
 
     def command(self, executable: str) -> list[str]:
         return [executable, "-p", "--output-format", "json", "--model", self.model,
@@ -180,6 +184,7 @@ class ClaudeCliRoleAdapter:
             raise InvestigatorError("timeout") from None
         except OSError:
             raise InvestigatorError("provider_unavailable") from None
+        self.observed_models += investigators.reported_models(completed.stdout)
         if completed.returncode != 0:  # output is never logged
             raise InvestigatorError("provider_unavailable")
         return parse_role_envelope(completed.stdout)

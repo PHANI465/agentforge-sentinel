@@ -31,7 +31,8 @@ FAKE_CLI = textwrap.dedent("""
     time.sleep(float(os.environ.get("FAKE_SLEEP", "0")))
     print(os.environ.get("FAKE_STDOUT", json.dumps({
         "structured_output": {"role": "reviewer", "verdict": "accept"},
-        "usage": {"input_tokens": 812, "output_tokens": 164}})))
+        "usage": {"input_tokens": 812, "output_tokens": 164},
+        "modelUsage": {"claude-sonnet-9": {}}})))
 """)
 
 
@@ -69,7 +70,9 @@ def alive(pid: int) -> bool:
 
 
 def test_isolated_command_scrubbed_env_and_reported_usage(fake):
-    result = adapter(fake).call({"role": "reviewer"})
+    role = adapter(fake)
+    result = role.call({"role": "reviewer"})
+    assert role.observed_models == ["claude-sonnet-9"]
     assert result.output == {"role": "reviewer", "verdict": "accept"}
     assert (result.usage.source, result.usage.input_tokens, result.usage.output_tokens) == (
         "adapter_reported", 812, 164)

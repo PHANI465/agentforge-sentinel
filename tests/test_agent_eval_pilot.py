@@ -171,6 +171,39 @@ def test_a_wrong_hold_is_kept_scored_and_stops_the_pass(tmp_path, intercepted):
         pilot.run_pair(root, manifest["not_attempted"][0], allow_live=True)
 
 
+def test_a_plan_can_record_wrong_holds_and_continue(tmp_path, intercepted):
+    _calls, outputs = intercepted
+    root = tmp_path / "p"
+    pilot.plan(root, seed_where(lambda live: live[0]["cases"][0] in ("D03", "D04", "D11")),
+               keep_going=True)
+    outputs.append((0, make_run(["C0", "C2-det"], list(pilot.CASES)), ""))
+    pilot.run_pair(root, "P00-det")
+    live = [p for p in pilot.load(root)["pairs"] if p["live"]]
+    name, case = live[0]["comparators"][0], live[0]["cases"][0]
+    hold = ("disposition", "simulated_hold", "unusual_amount")
+    outputs.append((0, make_run([name], [case], {(name, case): hold}), ""))
+    result = pilot.run_pair(root, live[0]["pair_id"], allow_live=True)
+    assert result["stop_reason"] is None and result["wrong_holds"] == [f"{name}:1:{case}"]
+    state = pilot.status(root)
+    assert (state["status"], state["on_wrong_hold"]) == ("planned", "continue")
+    assert next(p for p in state["pairs"] if p["pair_id"] == live[0]["pair_id"])["wrong_holds"]
+    # A request failure still stops the pass: only the wrong-hold rule changed.
+    name, case = live[1]["comparators"][0], live[1]["cases"][0]
+    outputs.append((0, make_run([name], [case], {(name, case): ("error", None, None)}), ""))
+    assert "typed request failure" in pilot.run_pair(root, live[1]["pair_id"],
+                                                     allow_live=True)["stop_reason"]
+    assert pilot.load(root)["status"] == "incomplete"
+
+
+def test_continuing_never_excuses_a_wrong_hold_in_the_preflight(tmp_path, intercepted):
+    _calls, outputs = intercepted
+    root = tmp_path / "p"
+    pilot.plan(root, 7, keep_going=True)
+    hold = ("disposition", "simulated_hold", "unusual_amount")
+    outputs.append((0, make_run(["C0", "C2-det"], list(pilot.CASES), {("C0", "D03"): hold}), ""))
+    assert "wrong hold" in pilot.run_pair(root, "P00-det")["stop_reason"]
+
+
 def test_a_hold_the_case_permits_does_not_stop_the_pass(tmp_path, intercepted):
     _calls, outputs = intercepted
     root = tmp_path / "p"

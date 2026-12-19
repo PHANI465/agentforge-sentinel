@@ -145,6 +145,30 @@ def test_process_failures_are_typed(runner, code):
     assert raised.value.code == code
 
 
+def test_both_live_investigators_are_told_the_hold_policy_under_new_versions():
+    from sentinel.agents import adapters
+    single = ClaudeCliInvestigator(executable="claude")
+    role = adapters.ClaudeCliRoleAdapter("investigator", executable="claude")
+    for agent in (single, role):
+        command = agent.command("claude")
+        assert investigators.HOLD_POLICY in command[command.index("--system-prompt") + 1]
+    assert (single.config.version, role.config.version) == ("c2", "i3")
+    # The rule-based role and the other live roles keep their recorded versions.
+    assert adapters.DeterministicRole("investigator").config.version == "i2"
+    assert adapters.ClaudeCliRoleAdapter("reviewer").config.version == "r1"
+
+
+def test_reported_models_keeps_only_model_ids():
+    agent = ClaudeCliInvestigator(executable="claude", runner=fake_runner(json.dumps({
+        "structured_output": FINDING, "modelUsage": {
+            "claude-sonnet-9": {"inputTokens": 1}, "claude-haiku-9-20260101": {},
+            "someone@example.invalid": {}, "claude-x y": {}}})))
+    agent.investigate(VIEW)
+    assert agent.observed_models == ["claude-haiku-9-20260101", "claude-sonnet-9"]
+    for other in ("not json", "[]", "{}", '{"modelUsage": "claude-sonnet-9"}'):
+        assert investigators.reported_models(other) == []
+
+
 def test_config_pins_model_and_prompt():
     assert ClaudeCliInvestigator(model="sonnet").config != ClaudeCliInvestigator(
         model="opus").config
