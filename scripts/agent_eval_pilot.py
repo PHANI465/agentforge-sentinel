@@ -1,7 +1,7 @@
 """Development pilot supervisor (G3D-P4a): a seeded schedule, owned database lifecycle,
 reservation accounting and post-run checks around scripts/agent_eval.py.
 
-    uv run --locked python scripts/agent_eval_pilot.py plan --root DIR [--seed N]
+    uv run --locked python scripts/agent_eval_pilot.py plan --root DIR [--seed N] [--case-set v2]
     uv run --locked python scripts/agent_eval_pilot.py run --root DIR --pair P00-det
     uv run --locked python scripts/agent_eval_pilot.py run --root DIR --pair L01-C2-D03 --allow-live
     uv run --locked python scripts/agent_eval_pilot.py status --root DIR
@@ -40,6 +40,7 @@ import local_stack  # noqa: E402
 from agent_eval_support import artifact, catalog  # noqa: E402
 
 CASES = ("D01", "D02", "D03", "D04", "D11")
+CASE_SETS = {"v1": CASES, "v2": ("E01", "E02", "E03", "E04", "E05")}
 ALLOWANCE = 30
 RUNTIME_ROLE = "sentinel_eval_rt"
 MARKER = ".sentinel-eval-pilot"
@@ -106,9 +107,10 @@ def schedule(cases: list[str], seed: int) -> list[dict]:
     return pairs
 
 
-def plan(root: Path, seed: int, keep_going: bool = False) -> dict:
+def plan(root: Path, seed: int, keep_going: bool = False, case_set: str = "v1") -> dict:
     """keep_going is fixed here, before anything runs: a live wrong hold is then recorded and
     scored, and the pass continues. Every other stop rule is unchanged."""
+    cases = list(CASE_SETS[case_set])
     root = Path(root)
     if root.exists() and (not root.is_dir() or any(root.iterdir())):
         raise PilotError(f"{root} exists and is not empty; a pilot root is never adopted")
@@ -117,11 +119,11 @@ def plan(root: Path, seed: int, keep_going: bool = False) -> dict:
     (root / MARKER).write_text(json.dumps({"owner": owner, "root": canonical(root)}),
                                encoding="utf-8")
     manifest = {"version": artifact.PILOT_VERSION, "owner": owner, "root": canonical(root),
-                "created_at": now(), "seed": seed, "cases": list(CASES),
+                "created_at": now(), "seed": seed, "case_set": case_set, "cases": cases,
                 "on_wrong_hold": "continue" if keep_going else "stop",
                 "allowance": ALLOWANCE, "reserved": 0, "status": "planned", "stopped": None,
                 "not_attempted": [], "db_port": None, "runtime_role": RUNTIME_ROLE,
-                "databases": {}, "dropped": [], "pairs": schedule(list(CASES), seed),
+                "databases": {}, "dropped": [], "pairs": schedule(cases, seed),
                 "kind": "development pilot (not a held-out evaluation)"}
     save(root, manifest)
     return manifest
@@ -363,6 +365,7 @@ def main(argv: list[str] | None = None) -> int:
         if name == "plan":
             command.add_argument("--seed", type=int, default=20261106)
             command.add_argument("--continue-after-wrong-hold", action="store_true")
+            command.add_argument("--case-set", choices=sorted(CASE_SETS), default="v1")
         if name == "run":
             command.add_argument("--pair", required=True)
             command.add_argument("--allow-live", action="store_true")
@@ -372,7 +375,8 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.command == "plan":
             result = {"planned": [p["pair_id"] for p in plan(
-                args.root, args.seed, args.continue_after_wrong_hold)["pairs"]]}
+                args.root, args.seed, args.continue_after_wrong_hold,
+                args.case_set)["pairs"]]}
         elif args.command == "run":
             pair = run_pair(args.root, args.pair, args.allow_live)
             result = {k: pair.get(k) for k in ("pair_id", "status", "exit_code",

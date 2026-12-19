@@ -195,6 +195,17 @@ def test_a_plan_can_record_wrong_holds_and_continue(tmp_path, intercepted):
     assert pilot.load(root)["status"] == "incomplete"
 
 
+def test_the_second_case_set_gets_its_own_schedule_and_expectations(tmp_path):
+    manifest = pilot.plan(tmp_path / "p", 7, case_set="v2")
+    assert manifest["cases"] == ["E01", "E02", "E03", "E04", "E05"]
+    assert manifest["pairs"][0]["cases"] == manifest["cases"]
+    assert {p["cases"][0] for p in manifest["pairs"][1:]} == set(manifest["cases"])
+    assert sum(p["reservation"] for p in manifest["pairs"]) == pilot.ALLOWANCE
+    hold = {"operation": "simulated_hold", "reason_code": "velocity_pattern"}
+    assert [c for c in manifest["cases"] if catalog.wrong_hold(c, hold)] == [
+        "E02", "E03", "E04", "E05"]
+
+
 def test_continuing_never_excuses_a_wrong_hold_in_the_preflight(tmp_path, intercepted):
     _calls, outputs = intercepted
     root = tmp_path / "p"

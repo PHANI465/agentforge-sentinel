@@ -6,6 +6,7 @@ connection. C0 (the default deterministic investigator) runs only where the cata
 it applicable. Evaluator expectations are checked here and never reach a role.
 """
 import json
+import subprocess
 import sys
 import threading
 import time
@@ -18,7 +19,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent / "support"))
 
 import agent_cases as ac  # noqa: E402
-from sentinel.agents import coordinator  # noqa: E402
+from sentinel.agents import adapters, coordinator  # noqa: E402
 from sentinel.contracts.v1 import ApprovalDecisionInput, ExecuteActionInput  # noqa: E402
 from sentinel.investigators import DeterministicInvestigator  # noqa: E402
 from sentinel.service import ServiceError  # noqa: E402
@@ -72,6 +73,39 @@ def acceptable(case_id, intent) -> bool:
     if params["operation"] == "simulated_hold":
         return any(op == "simulated_hold" for op, _ in ops)
     return (pair["operation"], pair["reason_code"]) in ops
+
+
+# ---- the live three-role path, with the CLI process replaced -------------------------------
+
+def test_the_live_workflow_completes_when_the_cli_answers(url, clock, mono):
+    """The whole live path except the model: real adapters, commands, coordinator and
+    database. Before the second live run nothing exercised them together."""
+    prompts = {text: role for role, text in adapters.ROLE_PROMPTS.items()}
+    asked = []
+
+    def cli(command, **kwargs):
+        if command[1:3] == ["auth", "status"]:
+            return subprocess.CompletedProcess(command, 0, json.dumps(
+                {"loggedIn": True, "authMethod": "claude.ai", "apiProvider": "firstParty"}), "")
+        role = prompts[command[command.index("--system-prompt") + 1]]
+        if '"discriminator"' in command[command.index("--json-schema") + 1]:
+            return subprocess.CompletedProcess(command, 1, "", "not a valid JSON Schema")
+        asked.append(role)
+        return subprocess.CompletedProcess(command, 0, json.dumps({
+            "structured_output": adapters.DECIDE[role](json.loads(kwargs["input"])),
+            "usage": {"input_tokens": 10, "output_tokens": 5},
+            "modelUsage": {"claude-sonnet-9": {}}}), "")
+
+    live = {role: adapters.ClaudeCliRoleAdapter(role, executable="claude", runner=cli)
+            for role in coordinator.ROLES}
+    svc, ctx = make(url, clock, mono, **live)
+    case = ac.seed(svc, ctx, "E04", clock)["case"]["id"]
+    detail = investigate(svc, ctx, case)
+    assert asked == ["evidence_analyst", "investigator", "reviewer"]
+    assert detail["case"]["state"] == "awaiting_approval"
+    chosen = current_intent(detail)["parameters"]
+    assert (chosen["operation"], chosen["reason_code"]) == ("escalate", "unusual_amount")
+    assert {a.observed_models[0] for a in live.values()} == {"claude-sonnet-9"}
 
 
 # ---- D01-D04: ordinary cases, C2-det and C0 ---------------------------------------------

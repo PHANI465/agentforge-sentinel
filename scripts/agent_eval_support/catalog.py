@@ -1,4 +1,4 @@
-"""The frozen development catalog, read by evaluator tools after case execution only.
+"""The development catalogs (frozen v1 and the later v2), read by evaluator tools after case execution only.
 
 The `evaluator` section (acceptable outcomes, abstention labels) never reaches a role,
 tool or prompt: the runner seeds from `runtime` alone, and only the supervisor's
@@ -12,14 +12,19 @@ from functools import lru_cache
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-CATALOG = ROOT / "docs" / "evals" / "agents" / "dev-cases-v1.json"
+CATALOGS = tuple(ROOT / "docs" / "evals" / "agents" / f"dev-cases-{version}.json"
+                 for version in ("v1", "v2"))
 PERMITS_ABSTENTION = frozenset({"required", "appropriate", "acceptable_not_preferred"})
 
 
 @lru_cache(maxsize=1)
 def cases() -> dict:
-    data = json.loads(CATALOG.read_text(encoding="utf-8"))
-    return {case["id"]: case for case in data["cases"]}
+    found = [case for path in CATALOGS
+             for case in json.loads(path.read_text(encoding="utf-8"))["cases"]]
+    by_id = {case["id"]: case for case in found}
+    if len(by_id) != len(found):
+        raise ValueError("a case id appears in more than one catalog")
+    return by_id
 
 
 def runtime_digest(case_id: str) -> str:

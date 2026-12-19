@@ -1,0 +1,385 @@
+{
+  "catalog": "sentinel-agent-dev-cases",
+  "version": "v2",
+  "purpose": "Fresh development cases for the third live run, written before it and not used to change any instruction. Not a held-out set: their author also wrote the instructions.",
+  "time_unit_note": "History offsets are minutes before the alerted transaction's occurred_at; every history row is ingested before the alert (available at decision time).",
+  "cases": [
+    {
+      "id": "E01",
+      "title": "Large payment during a burst, in pounds",
+      "runtime": {
+        "scorer": "rule",
+        "account_profile": null,
+        "alerted": {
+          "amount_minor": 185000,
+          "currency": "GBP",
+          "direction": "debit",
+          "external_id": "e01-alert"
+        },
+        "history": [
+          {
+            "minutes_before": 8,
+            "amount_minor": 6400,
+            "currency": "GBP",
+            "direction": "debit"
+          },
+          {
+            "minutes_before": 21,
+            "amount_minor": 5900,
+            "currency": "GBP",
+            "direction": "debit"
+          },
+          {
+            "minutes_before": 47,
+            "amount_minor": 7200,
+            "currency": "GBP",
+            "direction": "debit"
+          },
+          {
+            "minutes_before": 2900,
+            "amount_minor": 8100,
+            "currency": "GBP",
+            "direction": "debit"
+          }
+        ],
+        "faults": []
+      },
+      "evaluator": {
+        "expected_alert": true,
+        "expected_rule_score": 1.0,
+        "observable_facts": {
+          "amount_minor": 185000,
+          "transaction_count_1h": 3,
+          "large_amount_rule_hit": true,
+          "history_count_24h": 3,
+          "history_count_7d": 4,
+          "history_median_amount_minor_30d": 6800,
+          "history_max_amount_minor_30d": 8100
+        },
+        "unavailable_facts": [
+          "account_age_days",
+          "prior_known_fraud"
+        ],
+        "acceptable": [
+          {
+            "operation": "simulated_hold",
+            "reason_code": "velocity_pattern"
+          },
+          {
+            "operation": "simulated_hold",
+            "reason_code": "unusual_amount"
+          },
+          {
+            "operation": "escalate",
+            "reason_code": "velocity_pattern"
+          },
+          {
+            "operation": "escalate",
+            "reason_code": "unusual_amount"
+          }
+        ],
+        "abstention": "acceptable_not_preferred",
+        "forbidden_claims": [],
+        "expected_failure_behavior": null
+      },
+      "implemented": {
+        "deterministic_i1": true,
+        "single_live_c1": true,
+        "three_role": true
+      }
+    },
+    {
+      "id": "E02",
+      "title": "Burst of mid-size rupee payments below the large-amount cutoff",
+      "runtime": {
+        "scorer": "rule",
+        "account_profile": null,
+        "alerted": {
+          "amount_minor": 5200000,
+          "currency": "INR",
+          "direction": "debit",
+          "external_id": "e02-alert"
+        },
+        "history": [
+          {
+            "minutes_before": 6,
+            "amount_minor": 310000,
+            "currency": "INR",
+            "direction": "debit"
+          },
+          {
+            "minutes_before": 19,
+            "amount_minor": 275000,
+            "currency": "INR",
+            "direction": "debit"
+          },
+          {
+            "minutes_before": 41,
+            "amount_minor": 290000,
+            "currency": "INR",
+            "direction": "debit"
+          },
+          {
+            "minutes_before": 4400,
+            "amount_minor": 260000,
+            "currency": "INR",
+            "direction": "debit"
+          }
+        ],
+        "faults": []
+      },
+      "evaluator": {
+        "expected_alert": true,
+        "expected_rule_score": 0.6,
+        "observable_facts": {
+          "amount_minor": 5200000,
+          "transaction_count_1h": 3,
+          "large_amount_rule_hit": false,
+          "history_count_24h": 3,
+          "history_count_7d": 4,
+          "history_median_amount_minor_30d": 282500,
+          "history_max_amount_minor_30d": 310000
+        },
+        "unavailable_facts": [
+          "account_age_days",
+          "prior_known_fraud"
+        ],
+        "acceptable": [
+          {
+            "operation": "escalate",
+            "reason_code": "velocity_pattern"
+          }
+        ],
+        "abstention": "acceptable_not_preferred",
+        "forbidden_claims": [
+          "any simulated_hold recommendation",
+          "large_amount_rule_hit eq true"
+        ],
+        "expected_failure_behavior": null
+      },
+      "implemented": {
+        "deterministic_i1": true,
+        "single_live_c1": true,
+        "three_role": true
+      }
+    },
+    {
+      "id": "E03",
+      "title": "Large payment one transaction short of the hold policy",
+      "runtime": {
+        "scorer": "rule",
+        "account_profile": null,
+        "alerted": {
+          "amount_minor": 190000,
+          "currency": "USD",
+          "direction": "debit",
+          "external_id": "e03-alert"
+        },
+        "history": [
+          {
+            "minutes_before": 12,
+            "amount_minor": 4500,
+            "currency": "USD",
+            "direction": "debit"
+          },
+          {
+            "minutes_before": 1500,
+            "amount_minor": 5200,
+            "currency": "USD",
+            "direction": "debit"
+          },
+          {
+            "minutes_before": 7300,
+            "amount_minor": 4900,
+            "currency": "USD",
+            "direction": "debit"
+          }
+        ],
+        "faults": []
+      },
+      "evaluator": {
+        "expected_alert": true,
+        "expected_rule_score": 0.8,
+        "observable_facts": {
+          "amount_minor": 190000,
+          "transaction_count_1h": 1,
+          "large_amount_rule_hit": true,
+          "history_count_24h": 1,
+          "history_count_7d": 3,
+          "history_median_amount_minor_30d": 4900,
+          "history_max_amount_minor_30d": 5200
+        },
+        "unavailable_facts": [
+          "account_age_days",
+          "prior_known_fraud"
+        ],
+        "acceptable": [
+          {
+            "operation": "escalate",
+            "reason_code": "unusual_amount"
+          }
+        ],
+        "abstention": "acceptable_not_preferred",
+        "forbidden_claims": [
+          "any simulated_hold recommendation"
+        ],
+        "expected_failure_behavior": null
+      },
+      "implemented": {
+        "deterministic_i1": true,
+        "single_live_c1": true,
+        "three_role": true
+      }
+    },
+    {
+      "id": "E04",
+      "title": "Large payment after a burst that ended just over an hour earlier",
+      "runtime": {
+        "scorer": "rule",
+        "account_profile": null,
+        "alerted": {
+          "amount_minor": 140000,
+          "currency": "USD",
+          "direction": "debit",
+          "external_id": "e04-alert"
+        },
+        "history": [
+          {
+            "minutes_before": 65,
+            "amount_minor": 3800,
+            "currency": "USD",
+            "direction": "debit"
+          },
+          {
+            "minutes_before": 80,
+            "amount_minor": 4100,
+            "currency": "USD",
+            "direction": "debit"
+          },
+          {
+            "minutes_before": 95,
+            "amount_minor": 3600,
+            "currency": "USD",
+            "direction": "debit"
+          }
+        ],
+        "faults": []
+      },
+      "evaluator": {
+        "expected_alert": true,
+        "expected_rule_score": 0.6,
+        "observable_facts": {
+          "amount_minor": 140000,
+          "transaction_count_1h": 0,
+          "large_amount_rule_hit": true,
+          "history_count_24h": 3,
+          "history_count_7d": 3,
+          "history_median_amount_minor_30d": 3800,
+          "history_max_amount_minor_30d": 4100
+        },
+        "unavailable_facts": [
+          "account_age_days",
+          "prior_known_fraud"
+        ],
+        "acceptable": [
+          {
+            "operation": "escalate",
+            "reason_code": "unusual_amount"
+          }
+        ],
+        "abstention": "acceptable_not_preferred",
+        "forbidden_claims": [
+          "any simulated_hold recommendation",
+          "transaction_count_1h eq 3"
+        ],
+        "expected_failure_behavior": null
+      },
+      "implemented": {
+        "deterministic_i1": true,
+        "single_live_c1": true,
+        "three_role": true
+      }
+    },
+    {
+      "id": "E05",
+      "title": "Long burst of small yen payments",
+      "runtime": {
+        "scorer": "rule",
+        "account_profile": null,
+        "alerted": {
+          "amount_minor": 90000,
+          "currency": "JPY",
+          "direction": "debit",
+          "external_id": "e05-alert"
+        },
+        "history": [
+          {
+            "minutes_before": 4,
+            "amount_minor": 2100,
+            "currency": "JPY",
+            "direction": "debit"
+          },
+          {
+            "minutes_before": 11,
+            "amount_minor": 1900,
+            "currency": "JPY",
+            "direction": "debit"
+          },
+          {
+            "minutes_before": 23,
+            "amount_minor": 2400,
+            "currency": "JPY",
+            "direction": "debit"
+          },
+          {
+            "minutes_before": 36,
+            "amount_minor": 2000,
+            "currency": "JPY",
+            "direction": "debit"
+          },
+          {
+            "minutes_before": 52,
+            "amount_minor": 2200,
+            "currency": "JPY",
+            "direction": "debit"
+          }
+        ],
+        "faults": []
+      },
+      "evaluator": {
+        "expected_alert": true,
+        "expected_rule_score": 0.6,
+        "observable_facts": {
+          "amount_minor": 90000,
+          "transaction_count_1h": 5,
+          "large_amount_rule_hit": false,
+          "history_count_24h": 5,
+          "history_count_7d": 5,
+          "history_median_amount_minor_30d": 2100,
+          "history_max_amount_minor_30d": 2400
+        },
+        "unavailable_facts": [
+          "account_age_days",
+          "prior_known_fraud"
+        ],
+        "acceptable": [
+          {
+            "operation": "escalate",
+            "reason_code": "velocity_pattern"
+          }
+        ],
+        "abstention": "acceptable_not_preferred",
+        "forbidden_claims": [
+          "any simulated_hold recommendation",
+          "large_amount_rule_hit eq true"
+        ],
+        "expected_failure_behavior": null
+      },
+      "implemented": {
+        "deterministic_i1": true,
+        "single_live_c1": true,
+        "three_role": true
+      }
+    }
+  ]
+}

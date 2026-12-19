@@ -164,11 +164,11 @@ def verify_authorities(operator_url: str, runtime_url: str) -> None:
 def check_cases(case_ids: list[str]) -> None:
     """Only the setup this runner performs: rule scoring and no provisioned profile."""
     import agent_cases as ac
-    unknown = [c for c in case_ids if c not in ac.CASES]
+    unknown = [c for c in case_ids if c not in ac.ALL_CASES]
     if unknown:
         raise Refused("unknown_case", f"unknown development cases {unknown}")
     for case_id in case_ids:
-        runtime = ac.CASES[case_id]["runtime"]
+        runtime = ac.ALL_CASES[case_id]["runtime"]
         if runtime["scorer"] != "rule" or runtime["account_profile"] is not None:
             raise Refused("unsupported_case", f"{case_id} needs scorer or profile setup "
                           "this runner does not perform")
@@ -178,7 +178,7 @@ def check_cases(case_ids: list[str]) -> None:
 
 def runtime_digest(case_id: str) -> str:
     import agent_cases as ac
-    body = json.dumps(ac.CASES[case_id]["runtime"], sort_keys=True, separators=(",", ":"))
+    body = json.dumps(ac.ALL_CASES[case_id]["runtime"], sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(body.encode()).hexdigest()
 
 
@@ -527,7 +527,7 @@ def main() -> int:
                             "runtime_verified": True},
             "cases": {c: {"runtime_sha256": runtime_digest(c),
                           "faults_not_applied": [f["kind"] for f in
-                                                 ac.CASES[c]["runtime"]["faults"]]}
+                                                 ac.ALL_CASES[c]["runtime"]["faults"]]}
                       for c in case_ids}},
         "comparators": results}, indent=2))
     return 3 if progress["stopped"] else 0

@@ -26,6 +26,9 @@ from sentinel.service import Sentinel
 ROOT = Path(__file__).resolve().parents[2]
 CATALOG = json.loads((ROOT / "docs/evals/agents/dev-cases-v1.json").read_text(encoding="utf-8"))
 CASES = {case["id"]: case for case in CATALOG["cases"]}
+# The evaluator can also run the later catalog; CASES stays the frozen v1 set the tests use.
+ALL_CASES = {**CASES, **{case["id"]: case for case in json.loads(
+    (ROOT / "docs/evals/agents/dev-cases-v2.json").read_text(encoding="utf-8"))["cases"]}}
 ANALYST = frozenset({"ingest_transaction", "read_case", "approve_action",
                      "execute_simulated_action"})
 EXPONENT = {"USD": 2, "GBP": 2, "INR": 2, "JPY": 0}
@@ -127,7 +130,7 @@ def service(url: str, investigator, clock, monotonic=None) -> Sentinel:
 def seed(svc: Sentinel, ctx, case_id: str, clock, *, account=None, prefix=None) -> dict:
     """Ingest a case's runtime history and its alerted transaction; return the ingest
     result for the alerted one (its case)."""
-    runtime = CASES[case_id]["runtime"]
+    runtime = ALL_CASES[case_id]["runtime"]
     account = account or uuid.uuid4()
     alerted_id = runtime["alerted"]["external_id"] + (f".{prefix}" if prefix else "")
     prefix = prefix or f"{case_id.lower()}-{uuid.uuid4().hex[:6]}"

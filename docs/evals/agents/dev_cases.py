@@ -1,4 +1,4 @@
-"""Consistency check for docs/evals/agents/dev-cases-v1.json (development cases only).
+"""Consistency check for dev-cases-v1.json and dev-cases-v2.json (development cases only).
 
     uv run --locked python docs/evals/agents/dev_cases.py
 
@@ -26,7 +26,7 @@ from pydantic import BaseModel, ConfigDict, StrictBool, StrictInt
 from sentinel import scoring
 from sentinel.contracts.v1 import Money, Scope, Transaction
 
-CATALOG = Path(__file__).resolve().parent / "dev-cases-v1.json"
+CATALOGS = [Path(__file__).resolve().parent / f"dev-cases-{v}.json" for v in ("v1", "v2")]
 FACTS = {"amount_minor", "transaction_count_1h", "large_amount_rule_hit", "history_count_24h",
          "history_count_7d", "history_median_amount_minor_30d", "history_max_amount_minor_30d",
          "account_age_days", "prior_known_fraud"}
@@ -92,7 +92,7 @@ class Case(Strict):
 
 class Catalog(Strict):
     catalog: Literal["sentinel-agent-dev-cases"]
-    version: Literal["v1"]
+    version: Literal["v1", "v2"]
     purpose: str
     time_unit_note: str
     cases: list[Case]
@@ -164,15 +164,18 @@ def check(catalog: Catalog) -> list[str]:
 
 
 def main() -> int:
-    catalog = Catalog.model_validate(json.loads(CATALOG.read_text(encoding="utf-8")))
-    problems = check(catalog)
-    for problem in problems:
-        print(problem)
-    if not problems:
-        three = sum(c.implemented.three_role for c in catalog.cases)
-        print(f"{len(catalog.cases)} development cases consistent with sentinel.scoring; "
-              f"three-role implemented in {three}")
-    return 1 if problems else 0
+    failed = False
+    for path in CATALOGS:
+        catalog = Catalog.model_validate(json.loads(path.read_text(encoding="utf-8")))
+        problems = check(catalog)
+        for problem in problems:
+            print(f"{path.name}: {problem}")
+        failed = failed or bool(problems)
+        if not problems:
+            three = sum(c.implemented.three_role for c in catalog.cases)
+            print(f"{path.name}: {len(catalog.cases)} development cases consistent with "
+                  f"sentinel.scoring; three-role implemented in {three}")
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":
