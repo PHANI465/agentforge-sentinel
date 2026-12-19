@@ -1,8 +1,8 @@
 {
- "bytes": 49538,
+ "bytes": 49536,
  "data_file": "recorded-case.json",
  "generator": "scripts/build_recorded_demo.py",
- "generator_commit": "b92241e1a73fb3f57a29c799cc245c21dd798754",
+ "generator_commit": "421e4f426562655c087bc4d5ba29fcf3838bdbe6",
  "schema": "sentinel.demo01.recorded-replay.v1",
- "sha256": "012b9590bc073391cf4115e8607242b192c9cdfd8312f58a909b67098c03b050"
+ "sha256": "c1412bd9a4aa15d70aa39b9a68e7acfbc65d1ef185dbd8f4bcefb79b47d68a8d"
 }
