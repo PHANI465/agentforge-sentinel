@@ -41,7 +41,7 @@ coding assistants that you directed and reviewed.
 | --- | --- |
 | Built a three-role investigation workflow (analyst, investigator, reviewer) where server code checks claims against stored evidence and only a person can approve a simulated action. | [Workflow decision](../decisions/0007-three-role-workflow.md). The public demo uses rule-based roles. |
 | Built an evaluation harness with a fixed call budget, partly blinded review sheets and separate tooling and quality results; verified it on 15 synthetic cases with two rule-based versions and no errors. | [Evaluation page](../evals/agents/results-2026-12-18.md). Two live LLM runs did not pass. Say so if asked. |
-| Evaluated an LLM investigator on five synthetic cases against pass criteria published in advance; it scored 3 of 5 against 5 of 5 for a rule baseline, and I traced the failures to my instructions and an invalid output schema. | [Run 1](../evals/agents/live-run-1-2026-12-18.md) and [run 2](../evals/agents/live-run-2-2026-12-18.md). Neither run passed. Only the single-call version reached the AI. |
+| Evaluated an LLM investigator on five synthetic cases against pass criteria published in advance; it scored 3 of 5, and I traced the failures to my instructions and an invalid output schema. | [Run 1](../evals/agents/live-run-1-2026-12-18.md) and [run 2](../evals/agents/live-run-2-2026-12-18.md). Neither run passed. Rules score 5 of 5 by design, so don't present that as a contest. Only the single-call version reached the AI. |
 | Kept model output away from permissions: server code controls tools, approvals and session access. | [Contracts](../decisions/0001-domain-contracts.md). Tested with injected faults, not with a live attack. |
 
 ### ML engineer or MLOps
