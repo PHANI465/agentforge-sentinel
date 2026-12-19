@@ -50,9 +50,9 @@ RUNTIME_ROLE = "sentinel_demo01_runtime"
 # The application the capture was taken from; the capture records whether src/ equals it.
 # Was accepted G3D-P3 495c7d3. DOC01 Part B changes src/ (v1.3 document routes, the
 # R60-R63 corrections at cfa94ab, the R62 follow-ups at 097eb77 and 89c34ea), so the
-# capture was retaken against that source. Retaken again at 8525599, which changes only the
-# opt-in live investigators; the recorded deterministic case behaves the same.
-TESTED_APPLICATION = "8525599b3ce9308fe282b810e9647f9967ed9726"
+# capture was retaken against that source. Retaken at 8525599 and 811a2d2, which change only
+# the opt-in live investigators; the recorded deterministic case behaves the same.
+TESTED_APPLICATION = "811a2d27a5ee4d0acf61fa45f49f1912b118da60"
 # Paths whose working-tree state must be committed for a capture to name its source commit.
 GENERATOR_PATHS = ("src", "scripts", "contracts", "pyproject.toml", "uv.lock")
 # Freshness inputs (R48): the generator and the application whose behaviour the capture
