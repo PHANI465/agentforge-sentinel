@@ -87,12 +87,21 @@ HOLD_POLICY = (
     "Hold policy: recommend simulated_hold only when large_amount_rule_hit is true and "
     "transaction_count_1h is 2 or more. In every other case recommend escalate. "
 )
+# The second run (live-run-2-2026-12-18.md) kept to the hold policy but answered "why is this
+# not a hold" instead of "what is suspicious", and the reason codes were never defined.
+REASON_CODES = (
+    "The reason_code names what makes the transaction suspicious, separately from the "
+    "operation: velocity_pattern when several transactions close together are the main "
+    "concern, unusual_amount when the size of this transaction is the main concern, and "
+    "insufficient_evidence only when neither stands out. Name that signal first. Do not give "
+    "a missing hold condition as the reason. "
+)
 CLAUDE_SYSTEM_PROMPT = (
     "You are a fraud-investigation assistant for a synthetic training system. You receive "
     "typed facts about one synthetic transaction. Recommend exactly one option: "
     "simulated_hold (pause funds pending review) or escalate (send to a senior analyst), "
     "with one reason_code, and a short factual rationale citing only the given facts. "
-    + HOLD_POLICY +
+    + HOLD_POLICY + REASON_CODES +
     "You cannot take actions; a human decides. Reply with the JSON object only."
 )
 # Provider routing/credential controls removed from the child environment (review R1): every
@@ -135,8 +144,8 @@ class ClaudeCliInvestigator:
         self.executable = executable
         self.timeout_seconds = timeout_seconds
         self.runner = runner
-        self.schema = InvestigationFinding.model_json_schema()
-        self.config = artifact("claude-cli-investigator", "c2", {
+        self.schema = cli_schema(InvestigationFinding.model_json_schema())
+        self.config = artifact("claude-cli-investigator", "c3", {
             "kind": "claude-cli", "model": model, "system_prompt": CLAUDE_SYSTEM_PROMPT,
             "output_schema": self.schema, "tools": [],
         })
@@ -189,6 +198,26 @@ class ClaudeCliInvestigator:
         if not isinstance(profile, dict) or any(
                 profile.get(key) != value for key, value in SUBSCRIPTION_PROFILE.items()):
             raise InvestigatorError("provider_unavailable")
+
+
+def cli_schema(schema: dict) -> dict:
+    """The same output schema in standard JSON Schema keywords only. Pydantic adds OpenAPI's
+    `discriminator`, which the CLI rejects before any request. Its `oneOf` members already
+    differ by a constant, so `anyOf` accepts exactly the same values. Output is still
+    validated against the original typed model."""
+    def clean(node):
+        if isinstance(node, list):
+            return [clean(item) for item in node]
+        if not isinstance(node, dict):
+            return node
+        result = {}
+        for key, value in node.items():
+            if key in ("properties", "$defs"):  # names chosen by us, not keywords
+                result[key] = {name: clean(item) for name, item in value.items()}
+            elif key != "discriminator":
+                result["anyOf" if key == "oneOf" else key] = clean(value)
+        return result
+    return clean(schema)
 
 
 def reported_models(stdout: str) -> list[str]:

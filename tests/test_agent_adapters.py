@@ -23,6 +23,20 @@ FAKE_CLI = textwrap.dedent("""
         print(json.dumps({"loggedIn": True, "authMethod": os.environ.get("FAKE_AUTH",
                           "claude.ai"), "apiProvider": "firstParty"}))
         sys.exit(0)
+    # Like the real CLI: a schema keyword it does not know ends the command before any request.
+    KNOWN = {"$defs", "$ref", "additionalProperties", "anyOf", "const", "default", "description",
+             "enum", "format", "items", "maxItems", "maxLength", "maximum", "minItems",
+             "minLength", "minimum", "oneOf", "pattern", "properties", "required", "title", "type"}
+    def check(node):
+        if isinstance(node, list):
+            [check(item) for item in node]
+        elif isinstance(node, dict):
+            for key, value in node.items():
+                if key not in KNOWN:
+                    sys.exit(f'Error: --json-schema is not a valid JSON Schema: unknown keyword: "{key}"')
+                [check(v) for v in value.values()] if key in ("properties", "$defs") else \
+                    None if key in ("const", "default", "enum") else check(value)
+    check(json.loads(args[args.index("--json-schema") + 1]))
     with open(os.environ["FAKE_PID_FILE"], "w") as f:
         f.write(str(os.getpid()))
     with open(os.environ["FAKE_ENV_FILE"], "w") as f:
@@ -85,6 +99,31 @@ def test_isolated_command_scrubbed_env_and_reported_usage(fake):
         call[call.index("--setting-sources") + 1] == ""
     env = json.loads((fake["dir"] / "env").read_text())
     assert not any(n.upper().startswith(("ANTHROPIC_", "CLAUDE_CODE_USE_")) for n in env)
+
+
+@pytest.mark.parametrize("role", list(adapters.OUTPUT_MODELS))
+def test_every_role_sends_a_schema_the_cli_accepts(fake, role):
+    """The second live run failed here: the CLI rejected `discriminator` for two roles."""
+    assert adapter(fake, role).call({"role": role}).output["role"] == "reviewer"  # fake's answer
+
+
+def test_the_stand_in_rejects_the_schema_that_failed_live(fake):
+    role = adapter(fake, "investigator")
+    role.schema = adapters.TypeAdapter(adapters.OUTPUT_MODELS["investigator"]).json_schema()
+    with pytest.raises(InvestigatorError) as raised:
+        role.call({"role": "investigator"})
+    assert raised.value.code == "provider_unavailable"
+
+
+def test_the_sent_schema_only_drops_the_discriminator_hint():
+    original = adapters.TypeAdapter(adapters.OUTPUT_MODELS["investigator"]).json_schema()
+    sent = adapters.ClaudeCliRoleAdapter("investigator").schema
+    text = json.dumps(original)
+    assert '"discriminator"' in text and '"oneOf"' in text
+    assert '"discriminator"' not in json.dumps(sent) and '"oneOf"' not in json.dumps(sent)
+    assert set(sent["$defs"]) == set(original["$defs"])
+    assert sent["required"] == original["required"]
+    assert set(sent["properties"]) == set(original["properties"])
 
 
 def test_preflight_fails_closed_without_subscription_login(fake, monkeypatch):

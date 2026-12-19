@@ -30,8 +30,10 @@ OUTPUT_MODELS = {"evidence_analyst": AnalystOutput, "investigator": Investigator
                  "reviewer": ReviewerOutput}
 VERSIONS = {"evidence_analyst": ("analyst", "a1"), "investigator": ("investigator", "i2"),
             "reviewer": ("reviewer", "r1")}
-# The live investigator prompt states the hold policy; the deterministic role is unchanged.
-LIVE_VERSIONS = {**VERSIONS, "investigator": ("investigator", "i3")}
+# Live prompts and request schemas changed after the first two live runs; the deterministic
+# roles are unchanged.
+LIVE_VERSIONS = {**VERSIONS, "evidence_analyst": ("analyst", "a2"),
+                 "investigator": ("investigator", "i4")}
 NOT_APPLICABLE = Usage(measured=False, source="not_applicable")
 UNKNOWN = Usage(measured=False, source="unknown")
 
@@ -131,6 +133,7 @@ ROLE_PROMPTS = {
         "You are the investigator for a synthetic fraud-investigation exercise. Choose exactly "
         "one operation (simulated_hold or escalate) and one reason_code, supported by claims "
         "that cite only the given citations and values. " + investigators.HOLD_POLICY +
+        investigators.REASON_CODES +
         "You cannot act; a human decides. "
         "Reply with the JSON object only."),
     "reviewer": (
@@ -152,7 +155,7 @@ class ClaudeCliRoleAdapter:
         short, version = LIVE_VERSIONS[role]
         self.role, self.model, self.executable, self.runner = role, model, executable, runner
         self.timeout_seconds = timeout_seconds
-        self.schema = TypeAdapter(OUTPUT_MODELS[role]).json_schema()
+        self.schema = investigators.cli_schema(TypeAdapter(OUTPUT_MODELS[role]).json_schema())
         self.config = artifact(f"{short}-claude-cli", version, {
             "kind": "claude-cli", "role": role, "model": model,
             "system_prompt": ROLE_PROMPTS[role], "output_schema": self.schema, "tools": []})
