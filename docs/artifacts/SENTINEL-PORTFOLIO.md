@@ -40,7 +40,8 @@ coding assistants that you directed and reviewed.
 | Bullet | Source and scope |
 | --- | --- |
 | Built a three-role investigation workflow (analyst, investigator, reviewer) where server code checks claims against stored evidence and only a person can approve a simulated action. | [Workflow decision](../decisions/0007-three-role-workflow.md). The public demo uses rule-based roles. |
-| Built an evaluation harness with a fixed call budget, partly blinded review sheets and separate tooling and quality results; verified it on 15 synthetic cases with two rule-based versions and no errors. | [Evaluation page](../evals/agents/results-2026-12-18.md). The first live LLM run stopped after one case. Say so if asked. |
+| Built an evaluation harness with a fixed call budget, partly blinded review sheets and separate tooling and quality results; verified it on 15 synthetic cases with two rule-based versions and no errors. | [Evaluation page](../evals/agents/results-2026-12-18.md). Two live LLM runs did not pass. Say so if asked. |
+| Evaluated an LLM investigator on five synthetic cases against pass criteria published in advance; it scored 3 of 5 against 5 of 5 for a rule baseline, and I traced the failures to my instructions and an invalid output schema. | [Run 1](../evals/agents/live-run-1-2026-12-18.md) and [run 2](../evals/agents/live-run-2-2026-12-18.md). Neither run passed. Only the single-call version reached the AI. |
 | Kept model output away from permissions: server code controls tools, approvals and session access. | [Contracts](../decisions/0001-domain-contracts.md). Tested with injected faults, not with a live attack. |
 
 ### ML engineer or MLOps
@@ -74,7 +75,7 @@ coding assistants that you directed and reviewed.
 | --- | --- |
 | Docker | The images have not been built |
 | Production monitoring or alerting | There is only a check every 6 hours, with no metrics or on-call process |
-| LLM evaluation results | The [first live run](../evals/agents/live-run-1-2026-12-18.md) stopped after one of ten pairs |
+| An LLM that beats the rules, or a working live three-role LLM workflow | Neither has been shown. See [run 2](../evals/agents/live-run-2-2026-12-18.md). |
 | User feedback | The pilot has not run |
 
 Optional test-count wording, if useful: "The AN01-M1 integration recorded 1,099 Windows

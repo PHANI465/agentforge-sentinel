@@ -1,6 +1,7 @@
 # Second live LLM run: plan
 
-Written December 18, 2026, before any call. **Not run yet. It needs the owner's approval.**
+Written December 18, 2026, before any call. **Update:** the owner approved it, and it ran the same
+day. See the [result](live-run-2-2026-12-18.md). The plan below is unchanged.
 It follows the [first run](live-run-1-2026-12-18.md), which stopped after one of ten pairs.
 
 ## What changed, and why
