@@ -16,7 +16,7 @@ Topics, a first release and items E-H are still open.
 | 2 | **Done** | [README](../../README.md) with results and screenshots, plus a [docs guide](../README.md) | |
 | 3 | **Done** | [Real-data benchmark](../ml/ulb-benchmark.md): 0.794 average precision against 0.744 for logistic regression | The gap is within noise. Only two days of data. |
 | 4 | **Done** | [p1 error analysis](../ml/p1-error-analysis.md) | |
-| 5 | **Done** | [Agent evaluation page](../evals/agents/results-2026-12-18.md) and a ready live plan | Two live runs (item F) did not pass. See the [second](../evals/agents/live-run-2-2026-12-18.md). |
+| 5 | **Done** | [Agent evaluation page](../evals/agents/results-2026-12-18.md) and a ready live plan | Three live runs are published (item F). In the [third](../evals/agents/live-run-3-2026-12-18.md), one AI call met its targets and the three-role version did not. No human review yet. |
 | 6 | **Done** | [Frontend and readiness workflows](../ci/README.md#frontend-and-demo-checks). All three workflows pass on GitHub. | |
 | 7 | **Partial** | [Dockerfile and Compose file](../runbooks/docker.md). The Compose file validates. | The images were not built, because Docker was not running. |
 | 8 | **Done** | [Recovery race case study](../case-studies/recovery-race.md) | |

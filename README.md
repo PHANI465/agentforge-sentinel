@@ -25,6 +25,7 @@ Case data is synthetic and every action is simulated.
 | Fraud ranking on **real**, anonymized card transactions (average precision, later time period, 74 fraud in 56,746) | **0.794** (95% interval 0.670 to 0.893) | Logistic regression 0.744, best simple rule 0.048. The lead over logistic regression is within noise. | [ULB benchmark](docs/ml/ulb-benchmark.md) |
 | Backend tests on GitHub Actions, December 18 (Ubuntu) | **1,123 passed**, 1 allowed skip | | [Public run](https://github.com/PHANI465/agentforge-sentinel/actions/runs/50387641278) |
 | Frontend tests on GitHub Actions, December 18 (Ubuntu) | **271 passed** | | [Public run](https://github.com/PHANI465/agentforge-sentinel/actions/runs/50387641296) |
+| LLM investigator on five new **synthetic** cases (acceptable recommendations) | **5 of 5** for one AI call | 3 of 5 for a three-role workflow, which took about 11 times as long. Small test, no human review yet. | [Evaluation](docs/evals/agents/live-run-3-2026-12-18.md) |
 | Document checks on labeled synthetic files | **22 of 22** expected outcomes across 14 scenarios | Includes normal controls | [Release record](docs/releases/DOCUMENT-INSIGHTS-GITHUB.md) |
 | Amounts read from three official U.S. Treasury reports | **9 of 9** matched | Values transcribed separately from the PDFs | [Evaluation](docs/security/SENTINEL-PILOT-READINESS.md#official-document-evaluation) |
 

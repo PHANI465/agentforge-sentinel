@@ -40,8 +40,10 @@ coding assistants that you directed and reviewed.
 | Bullet | Source and scope |
 | --- | --- |
 | Built a three-role investigation workflow (analyst, investigator, reviewer) where server code checks claims against stored evidence and only a person can approve a simulated action. | [Workflow decision](../decisions/0007-three-role-workflow.md). The public demo uses rule-based roles. |
-| Built an evaluation harness with a fixed call budget, partly blinded review sheets and separate tooling and quality results; verified it on 15 synthetic cases with two rule-based versions and no errors. | [Evaluation page](../evals/agents/results-2026-12-18.md). Two live LLM runs did not pass. Say so if asked. |
-| Evaluated an LLM investigator on five synthetic cases against pass criteria published in advance; it scored 3 of 5, and I traced the failures to my instructions and an invalid output schema. | [Run 1](../evals/agents/live-run-1-2026-12-18.md) and [run 2](../evals/agents/live-run-2-2026-12-18.md). Neither run passed. Rules score 5 of 5 by design, so don't present that as a contest. Only the single-call version reached the AI. |
+| Built an evaluation harness with a fixed call budget, partly blinded review sheets and separate tooling and quality results; verified it on 15 synthetic cases with two rule-based versions and no errors. | [Evaluation page](../evals/agents/results-2026-12-18.md). This row is about the harness. The live results are below. |
+| Ran three small LLM evaluations with pass criteria published in advance; after I clarified the instructions, a single-call investigator went from 3 of 5 acceptable answers to 5 of 5 on new synthetic cases. | [Run 2](../evals/agents/live-run-2-2026-12-18.md) and [run 3](../evals/agents/live-run-3-2026-12-18.md). Different cases, one attempt each, no human review yet. |
+| Compared a single LLM call with a three-role workflow and chose the simpler one: the three roles took about 11 times as long and matched the answer key on 3 of 5 cases against 5 of 5. | [Run 3](../evals/agents/live-run-3-2026-12-18.md). Five synthetic cases on one laptop. |
+| Found and fixed an invalid output schema that stopped every three-role request, then added an offline check and an end-to-end test for it. | [Run 2](../evals/agents/live-run-2-2026-12-18.md) |
 | Kept model output away from permissions: server code controls tools, approvals and session access. | [Contracts](../decisions/0001-domain-contracts.md). Tested with injected faults, not with a live attack. |
 
 ### ML engineer or MLOps
@@ -75,7 +77,7 @@ coding assistants that you directed and reviewed.
 | --- | --- |
 | Docker | The images have not been built |
 | Production monitoring or alerting | There is only a check every 6 hours, with no metrics or on-call process |
-| An LLM that beats the rules, or a working live three-role LLM workflow | Neither has been shown. See [run 2](../evals/agents/live-run-2-2026-12-18.md). |
+| An LLM that beats the rules, finds more fraud or has been judged by a person | None of these has been tested. See the [limits](../evals/agents/live-run-3-2026-12-18.md#limits). |
 | User feedback | The pilot has not run |
 
 Optional test-count wording, if useful: "The AN01-M1 integration recorded 1,099 Windows

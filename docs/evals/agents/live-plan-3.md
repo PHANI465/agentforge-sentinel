@@ -1,6 +1,7 @@
 # Third live LLM run: plan
 
-Written December 18, 2026, before any call. **Not run yet. It needs the owner's approval.**
+Written December 18, 2026, before any call. **Update:** the owner approved it, and it ran the
+same evening. See the [result](live-run-3-2026-12-18.md). The plan below is unchanged.
 It follows the [second run](live-run-2-2026-12-18.md), which did not pass.
 
 ## What changed, and why
