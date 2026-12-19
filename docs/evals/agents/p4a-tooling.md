@@ -94,6 +94,7 @@ uv run --locked python scripts/agent_eval_pilot.py run --root <DIR> --pair L01-C
   - a **wrong hold**: a completed hold on a case whose acceptable list has no hold (D03, D04, D11), which is kept and scored unacceptable.
 
   The run file is never rewritten.
+- **Optional: continue after a wrong hold** (December 18, 2026). `plan --continue-after-wrong-hold` fixes this choice before anything runs. A live wrong hold is then listed in the pair's `wrong_holds`, still scored unacceptable, and the pass continues. The preflight and every other stop rule are unchanged. Each attempt also lists `observed_models`, the model ids the CLI reported; an empty list on a live attempt means unknown.
 - **Retention and cleanup.** The cluster is stopped after every run and kept, with its databases, for private scoring. `cleanup` stops it. `cleanup --drop` starts it through the owned lifecycle, drops only the databases recorded in the manifest that carry this pilot's owner prefix (anything else is refused), and stops it again. Nothing is deleted from disk. After cleanup, removing the root directory is a manual step. It is not a production retention promise.
 
 ## 3. Export bundle (`sentinel.agent-eval.bundle/1`) and review packets (`sentinel.agent-eval.review-packets/1`)

@@ -11,7 +11,7 @@ releases. You don't need them to understand Sentinel. Start with the short list.
 | Does the approach work on real transactions? | [ULB benchmark](ml/ulb-benchmark.md) |
 | How was it tested without peeking at the future? | [Experiment protocol](ml/experiment-protocol.md) |
 | Where did the training data come from? | [Data card](ml/data-card.md) |
-| Has the AI investigator been evaluated? | [Tooling check and plan](evals/agents/results-2026-12-18.md), then the [first live run](evals/agents/live-run-1-2026-12-18.md), which stopped after one case. |
+| Has the AI investigator been evaluated? | [Tooling check and plan](evals/agents/results-2026-12-18.md), then the [first live run](evals/agents/live-run-1-2026-12-18.md), which stopped after one case. A [second run](evals/agents/live-plan-2.md) is planned. |
 | How do the three investigation roles work? | [Three-role workflow decision](decisions/0007-three-role-workflow.md) |
 | How are approvals and simulated actions kept safe? | [Domain contracts](decisions/0001-domain-contracts.md) and [storage and API](decisions/0002-thin-path-storage-and-api.md) |
 | What can the browser document reviewer read? | [Layouts and limits](ui/PUBLIC-DOCUMENT-INSIGHTS.md) |
